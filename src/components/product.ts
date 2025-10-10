@@ -1,0 +1,80 @@
+export const initialProducts: any[] = [
+  {
+    id: 1,
+    name: 'Laptop Modern Pro',
+    price: 12500000,
+    image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300&h=180&fit=crop',
+    rating: 5,
+    reviewCount: 23,
+    category: 'Elektronik',
+    brand: 'TechPro',
+  },
+  {
+    id: 2,
+    name: 'Headphone Wireless',
+    price: 2350000,
+    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=180&fit=crop',
+    rating: 4.5,
+    reviewCount: 18,
+    category: 'Elektronik',
+    brand: 'ModernStyle',
+  },
+  {
+    id: 3,
+    name: 'Smartwatch Premium',
+    price: 4750000,
+    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&h=180&fit=crop',
+    rating: 5,
+    reviewCount: 31,
+    category: 'Elektronik',
+    brand: 'TechPro',
+  },
+  {
+    id: 4,
+    name: 'Speaker Bluetooth',
+    price: 1850000,
+    image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=300&h=180&fit=crop',
+    rating: 4.2,
+    reviewCount: 15,
+    category: 'Elektronik',
+    brand: 'ModernStyle',
+  },
+  {
+    id: 5,
+    name: 'Modern T-Shirt',
+    price: 350000,
+    image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300&h=180&fit=crop',
+    rating: 4.8,
+    reviewCount: 45,
+    category: 'Fashion',
+    brand: 'ModernStyle',
+  },
+  {
+    id: 6,
+    name: 'Eco Coffee Maker',
+    price: 950000,
+    image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=300&h=180&fit=crop',
+    rating: 3.9,
+    reviewCount: 22,
+    category: 'Rumah Tangga',
+    brand: 'EcoLife',
+  },
+];
+
+export const filterOptions: any = {
+    categories: [
+        { name: 'Elektronik', count: 25 },
+        { name: 'Fashion', count: 18 },
+        { name: 'Rumah Tangga', count: 12 },
+    ],
+    brands: [
+        { name: 'TechPro', count: 8 },
+        { name: 'ModernStyle', count: 10 },
+        { name: 'EcoLife', count: 7 },
+    ],
+    ratings: [
+        { stars: 5, count: 12 },
+        { stars: 4, count: 23 },
+        { stars: 3, count: 15 },
+    ]
+};

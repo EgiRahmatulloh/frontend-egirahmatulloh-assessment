@@ -1,0 +1,47 @@
+
+import React from 'react';
+
+interface ProductCardProps {
+  product: any;
+}
+
+const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
+  
+  const renderStars = (rating: number) => {
+    const fullStars = Math.floor(rating);
+    const halfStar = rating % 1 !== 0;
+    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+    return (
+        <>
+            {'★'.repeat(fullStars)}
+            {halfStar && '★'}
+            {'☆'.repeat(emptyStars)}
+        </>
+    );
+  };
+
+  return (
+    <div className="rounded-xl overflow-hidden shadow-md transition-transform duration-300 ease-in-out hover:-translate-y-1 bg-white">
+      <img src={product.image} alt={product.name} className="w-full h-44 object-cover bg-gray-100" />
+      <div className="p-4">
+        <h3 className="text-base font-semibold mb-1 text-brand-text truncate">{product.name}</h3>
+        <p className="text-lg font-bold text-brand-primary mb-2">{formatCurrency(product.price)}</p>
+        <div className="flex items-center gap-1.5">
+          <span className="text-yellow-400 text-sm">
+            {renderStars(product.rating)}
+          </span>
+          <span className="text-xs text-gray-500">({product.reviewCount})</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductCard;

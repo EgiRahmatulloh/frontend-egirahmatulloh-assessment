@@ -1,0 +1,37 @@
+import React from 'react';
+import ProductCard from './ProductCard';
+import { ArrowDropDownIcon } from './icons';
+
+interface ProductGridProps {
+  products: any[];
+}
+
+const ProductGrid: React.FC<ProductGridProps> = ({ products }) => {
+  return (
+    <section className="flex-1 bg-white rounded-2xl p-5 shadow-lg">
+      <header className="flex justify-between items-center mb-5">
+        <div className="text-base text-brand-subtext">
+          Menampilkan {products.length} produk
+        </div>
+        <div className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer">
+          <span>Urutkan:</span>
+          <span className="font-medium">Relevansi</span>
+          <ArrowDropDownIcon className="w-5 h-5" />
+        </div>
+      </header>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
+        {products.map(product => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+        {products.length === 0 && (
+            <div className="col-span-full text-center text-gray-500 py-10">
+                <p>Tidak ada produk yang cocok dengan filter Anda.</p>
+                <p className="text-sm">Coba hapus beberapa filter.</p>
+            </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default ProductGrid;

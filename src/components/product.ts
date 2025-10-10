@@ -1,0 +1,96 @@
+
+
+export const initialProducts: any[] = [
+  {
+    id: 1,
+    name: 'Laptop Modern Pro',
+    price: 12500000,
+    image: 'https://picsum.photos/seed/laptop123/300/180',
+    rating: 5,
+    reviewCount: 23,
+    category: 'Elektronik',
+    brand: 'TechPro',
+    color: '#000000',
+  },
+  {
+    id: 2,
+    name: 'Headphone Wireless',
+    price: 2350000,
+    image: 'https://picsum.photos/seed/headphone456/300/180',
+    rating: 4.5,
+    reviewCount: 18,
+    category: 'Elektronik',
+    brand: 'ModernStyle',
+    color: '#ffffff',
+  },
+  {
+    id: 3,
+    name: 'Smartwatch Premium',
+    price: 4750000,
+    image: 'https://picsum.photos/seed/smartwatch789/300/180',
+    rating: 5,
+    reviewCount: 31,
+    category: 'Elektronik',
+    brand: 'TechPro',
+    color: '#000000',
+  },
+  {
+    id: 4,
+    name: 'Speaker Bluetooth',
+    price: 1850000,
+    image: 'https://picsum.photos/seed/speaker321/300/180',
+    rating: 4.2,
+    reviewCount: 15,
+    category: 'Elektronik',
+    brand: 'ModernStyle',
+    color: '#42a5f5',
+  },
+  {
+    id: 5,
+    name: 'Modern T-Shirt',
+    price: 350000,
+    image: 'https://picsum.photos/seed/tshirt1/300/180',
+    rating: 4.8,
+    reviewCount: 45,
+    category: 'Fashion',
+    brand: 'ModernStyle',
+    color: '#ef5350',
+  },
+  {
+    id: 6,
+    name: 'Eco Coffee Maker',
+    price: 950000,
+    image: 'https://picsum.photos/seed/coffeemaker/300/180',
+    rating: 3.9,
+    reviewCount: 22,
+    category: 'Rumah Tangga',
+    brand: 'EcoLife',
+    color: '#66bb6a',
+  },
+];
+
+export const filterOptions: any = {
+    categories: [
+        { name: 'Elektronik', count: 25 },
+        { name: 'Fashion', count: 18 },
+        { name: 'Rumah Tangga', count: 12 },
+    ],
+    brands: [
+        { name: 'TechPro', count: 8 },
+        { name: 'ModernStyle', count: 10 },
+        { name: 'EcoLife', count: 7 },
+    ],
+    colors: [
+        { name: 'Black', hex: '#000000' },
+        { name: 'White', hex: '#ffffff' },
+        { name: 'Red', hex: '#ef5350' },
+        { name: 'Blue', hex: '#42a5f5' },
+        { name: 'Green', hex: '#66bb6a' },
+        { name: 'Yellow', hex: '#ffca28' },
+    ],
+    ratings: [
+        { stars: 5, count: 12 },
+        { stars: 4, count: 23 },
+        { stars: 3, count: 15 },
+    ]
+};

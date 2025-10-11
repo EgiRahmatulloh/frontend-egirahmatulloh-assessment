@@ -6,3 +6,4 @@ export { default as ShoppingCartIcon } from './ShoppingCartIcon';
 export { default as FilterListIcon } from './FilterListIcon';
 export { default as CloseIcon } from './CloseIcon';
 export { default as ArrowDropDownIcon } from './ArrowDropDownIcon';
+export { default as MenuIcon } from './MenuIcon';

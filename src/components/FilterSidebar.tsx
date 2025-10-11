@@ -34,6 +34,8 @@ interface FilterSidebarProps {
   setFilters: React.Dispatch<React.SetStateAction<Filters>>;
   options: FilterOptions;
   onClearFilters: () => void;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 const FilterGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -45,12 +47,12 @@ const FilterGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ t
 
 const CheckboxOption: React.FC<{ label: string; checked: boolean; onChange: () => void; children?: React.ReactNode }> = ({ label, checked, onChange, children }) => (
     <div className="flex items-center mb-2 cursor-pointer" onClick={onChange}>
-        <input type="checkbox" checked={checked} onChange={() => {}} className="mr-2 cursor-pointer accent-brand-primary" />
+        <input type="checkbox" checked={checked} readOnly className="mr-2 cursor-pointer accent-brand-primary" />
         <label className="text-sm cursor-pointer">{children || label}</label>
     </div>
 );
 
-const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, options, onClearFilters }) => {
+const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, options, onClearFilters, isOpen, onClose}) => {
     
     const handleCategoryChange = (category: string) => {
         setFilters(prev => ({
@@ -90,12 +92,25 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
     const activeFiltersCount = filters.categories.length + filters.brands.length + filters.ratings.length;
     
   return (
-    <aside className="w-full md:w-[220px] bg-white rounded-2xl p-5 shadow-lg h-fit flex-shrink-0">
-      <h2 className="text-lg font-semibold text-brand-text mb-4 flex items-center gap-2">
+    <>
+    <div 
+    className={`fixed inset-0 bg-black bg-opacity-50 z-30 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+    onClick={onClose}
+    aria-hidden="true"
+    />
+    
+    <aside className={`fixed top-0 left-0 w-64 h-full bg-white shadow-lg p-5 z-40 transform transition-transform lg:transform-none lg:static lg:shadow-none lg:w-72 ${isOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
+      <div className='flex justify-between items-center mb-4'>
+        <h2 className='text-lg font-semibold text-brand-text flex items-center gap-2'>
         <FilterListIcon className="w-5 h-5" />
         Filter Produk
       </h2>
+      <button onClick={onClose} className="lg:hidden text-gray-500 hover:text-gray-800" aria-label="Tutup Sidebar">
+        <CloseIcon className="w-6 h-6" />
+      </button>
+      </div>
 
+      <div className="h-[calc(100%-4rem)] overflow-y-auto lg:h-auto lg:overflow-visible">
       <FilterGroup title="Kategori">
         {options.categories.map(cat => (
           <CheckboxOption 
@@ -124,7 +139,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
                 type="number" 
                 placeholder="Min" 
                 className="w-20 p-1.5 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-brand-primary focus:outline-none"
-                value={filters.price.min === null ? '' : filters.price.min}
+                value={filters.price.min === null ? '' : filters.price.min?.toString()}
                 onChange={e => handlePriceChange('min', e.target.value)}
             />
             <span>-</span>
@@ -132,7 +147,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
                 type="number" 
                 placeholder="Max" 
                 className="w-20 p-1.5 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-brand-primary focus:outline-none"
-                value={filters.price.max === null ? '' : filters.price.max}
+                value={filters.price.max === null ? '' : filters.price.max?.toString()}
                 onChange={e => handlePriceChange('max', e.target.value)}
             />
         </div>
@@ -147,7 +162,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
                 onChange={() => handleRatingChange(rating.stars)}
             >
                 <span className="text-yellow-400">{'★'.repeat(rating.stars)}{'☆'.repeat(5 - rating.stars)}</span>
-                <span className="ml-1">({rating.count})</span>
+                <span className="ml-1 text-xs">({rating.count})</span>
             </CheckboxOption>
         ))}
       </FilterGroup>
@@ -163,8 +178,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
               <div className="text-xs text-red-500 cursor-pointer mt-3 hover:underline" onClick={onClearFilters}>Hapus Semua Filter</div>
           </div>
       )}
-
+      </div>
     </aside>
+    </>
   );
 };
 

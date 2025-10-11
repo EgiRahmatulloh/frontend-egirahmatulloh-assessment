@@ -1,22 +1,34 @@
 import React from 'react';
 import ProductCard from './ProductCard';
-import { ArrowDropDownIcon } from './icons';
+import { ArrowDropDownIcon, FilterListIcon } from './icons';
 
 interface ProductGridProps {
   products: any[];
+  onOpenFilters: () => void;
 }
 
-const ProductGrid: React.FC<ProductGridProps> = ({ products }) => {
+const ProductGrid: React.FC<ProductGridProps> = ({ products, onOpenFilters }) => {
   return (
-    <section className="flex-1 bg-white rounded-2xl p-5 shadow-lg">
-      <header className="flex justify-between items-center mb-5">
+    <section className="flex-1 bg-white rounded-2xl p-5 shadow-lg min-w-0">
+      <header className="flex justify-between items-center mb-5 flex-warp gap-y-2">
         <div className="text-base text-brand-subtext">
           Menampilkan {products.length} produk
         </div>
+        <div className='flex items-center gap-4'>
+          <button 
+            onClick={onOpenFilters} 
+            className="lg:hidden flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer hover:bg-gray-100"
+            aria-label='Buka filter'
+          >
+            <FilterListIcon className="w-5 h-5" />
+            <span>Filter</span>
+          </button>
+          
         <div className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer">
           <span>Urutkan:</span>
           <span className="font-medium">Relevansi</span>
           <ArrowDropDownIcon className="w-5 h-5" />
+          </div>
         </div>
       </header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">

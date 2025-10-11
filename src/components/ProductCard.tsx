@@ -1,9 +1,10 @@
 
 import React from 'react';
+import type { Product } from '../types';
 
 interface ProductCardProps {
-  product: any;
-  onSelect: (product: any) => void;
+  product: Product;
+  onSelect: (product: Product) => void;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) => {

@@ -3,21 +3,7 @@ import { ArrowLeft, Trash2, ShoppingCart, Plus, Minus, Lock } from 'lucide-react
 import CheckoutSteps from './CheckoutSteps';
 
 // From ProductDetail.tsx
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-  rating: number;
-  reviewCount: number;
-  category: string;
-  brand: string;
-  description: string;
-}
-
-interface CartItem extends Product {
-  quantity: number;
-}
+import type { CartItem } from '../types';
 
 interface CartProps {
   cartItems: CartItem[];

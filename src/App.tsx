@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import Header from './components/Header';
@@ -7,33 +6,30 @@ import ProductGrid from './components/ProductGrid';
 import ProductDetail from './components/ProductDetail';
 import Cart from './components/Cart';
 import Checkout from './components/Checkout';
-import { initialProducts, filterOptions } from './components/product';
+import Payment from './components/Payment';
+import { initialProducts, filterOptions, addresses, deliveryOptions } from './components/product';
 
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-  rating: number;
-  reviewCount: number;
-  category: string;
-  brand: string;
-  description: string;
-}
+import type { Product, CartItem } from './types';
 
-interface CartItem extends Product {
-  quantity: number;
+interface FilterState {
+  categories: string[];
+  brands: string[];
+  price: { min: number | null; max: number | null };
+  ratings: number[];
 }
 
 const App: React.FC = () => {
   const [products] = useState<Product[]>(initialProducts);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  // FIX: The lazy initializer function for useState should not take any arguments.
   const [cart, setCart] = useState<CartItem[]>(() => initialProducts.slice(0,3).map((p, i) => ({...p, quantity: i === 1 ? 2 : 1})));
-  type View = 'list' | 'detail' | 'cart' | 'checkout';
+  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment';
   const [view, setView] = useState<View>('list');
 
-  const [filters, setFilters] = useState<any>({
+  const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(addresses.find(a => a.isDefault)?.id);
+  const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(deliveryOptions[0].id);
+  const [selectedPaymentId, setSelectedPaymentId] = useState<string>('pay1');
+
+  const [filters, setFilters] = useState<FilterState>({
     categories: [],
     brands: [],
     price: { min: null, max: null },
@@ -95,6 +91,14 @@ const App: React.FC = () => {
   const handleGoToCheckout = () => {
     setView('checkout');
   };
+  
+  const handleGoToPayment = () => {
+    setView('payment');
+  }
+  
+  const handleBackToCheckout = () => {
+    setView('checkout');
+  }
 
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -105,7 +109,25 @@ const App: React.FC = () => {
       case 'cart':
         return <Cart cartItems={cart} setCart={setCart} onBackToShopping={handleBackToList} onGoToCheckout={handleGoToCheckout} />;
       case 'checkout':
-        return <Checkout cartItems={cart} onBackToCart={handleShowCart} />;
+        return <Checkout 
+                  cartItems={cart} 
+                  onBackToCart={handleShowCart} 
+                  onGoToPayment={handleGoToPayment}
+                  selectedAddressId={selectedAddressId}
+                  setSelectedAddressId={setSelectedAddressId}
+                  selectedDeliveryId={selectedDeliveryId}
+                  setSelectedDeliveryId={setSelectedDeliveryId}
+                  selectedPaymentId={selectedPaymentId}
+                  setSelectedPaymentId={setSelectedPaymentId}
+                />;
+      case 'payment':
+        return <Payment 
+                  cartItems={cart} 
+                  onBackToCheckout={handleBackToCheckout}
+                  selectedAddressId={selectedAddressId}
+                  selectedDeliveryId={selectedDeliveryId}
+                  selectedPaymentId={selectedPaymentId}
+                />
       case 'list':
       default:
         return (
@@ -137,7 +159,7 @@ const App: React.FC = () => {
         <div className="relative z-10 flex flex-col h-screen">
           <Navbar cartItemCount={cartItemCount} onShowCart={handleShowCart} />
           <div className="flex-1 overflow-y-auto">
-            {view !== 'checkout' && <Header />}
+            {!['checkout', 'payment'].includes(view) && <Header />}
             <div className="flex flex-col lg:flex-row gap-5 px-4 sm:px-6 lg:px-10 pb-10">
               {renderContent()}
             </div>

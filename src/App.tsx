@@ -3,10 +3,12 @@ import Navbar from './components/Navbar';
 import Header from './components/Header';
 import FilterSidebar from './components/FilterSidebar';
 import ProductGrid from './components/ProductGrid';
+import ProductDetail from './components/ProductDetail';
 import { initialProducts, filterOptions } from './components/product';
 
 const App: React.FC = () => {
   const [products] = useState<any[]>(initialProducts);
+  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
   const [filters, setFilters] = useState<any>({
     categories: [],
     brands: [],
@@ -38,6 +40,15 @@ const App: React.FC = () => {
           ratings: [],    });
   };
 
+  const handleProductSelect = (product: any) => {
+    setSelectedProduct(product);
+    window.scrollTo(0, 0);
+  };
+  
+  const handleBackToList = () => {
+    setSelectedProduct(null);
+  };
+
   return (
     <div className="bg-gray-50 font-sans text-brand-text min-h-screen">
       <main className="w-full min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
@@ -49,18 +60,25 @@ const App: React.FC = () => {
           <div className="flex-1 overflow-y-auto">
             <Header />
             <div className="flex flex-col lg:flex-row gap-5 px-4 sm:px-6 lg:px-10 pb-10">
-              <FilterSidebar 
-                filters={filters} 
-                setFilters={setFilters} 
-                options={filterOptions}
-                onClearFilters={handleClearFilters}
-                isOpen={isSidebarOpen}
-                onClose={() => setIsSidebarOpen(false)}
-              />
-              <ProductGrid 
-              products={filteredProducts} 
-              onOpenFilters={() => setIsSidebarOpen(true)}
-                />
+              {selectedProduct ? (
+                <ProductDetail product={selectedProduct} onBack={handleBackToList} />
+              ) : (
+                <>
+                  <FilterSidebar 
+                    filters={filters} 
+                    setFilters={setFilters} 
+                    options={filterOptions}
+                    onClearFilters={handleClearFilters}
+                    isOpen={isSidebarOpen}
+                    onClose={() => setIsSidebarOpen(false)}
+                  />
+                  <ProductGrid 
+                    products={filteredProducts} 
+                    onOpenFilters={() => setIsSidebarOpen(true)}
+                    onProductSelect={handleProductSelect}
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>

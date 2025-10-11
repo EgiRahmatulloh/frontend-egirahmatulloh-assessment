@@ -8,6 +8,7 @@ export const initialProducts: any[] = [
     reviewCount: 23,
     category: 'Elektronik',
     brand: 'TechPro',
+    description: 'Rasakan performa komputasi terbaik dengan Laptop Modern Pro. Ditenagai prosesor terbaru, layar Retina yang memukau, dan desain yang ramping, laptop ini sempurna untuk para profesional dan kreator.',
   },
   {
     id: 2,
@@ -18,6 +19,7 @@ export const initialProducts: any[] = [
     reviewCount: 18,
     category: 'Elektronik',
     brand: 'ModernStyle',
+    description: 'Nikmati kebebasan audio nirkabel dengan kualitas suara premium. Headphone ini menawarkan peredam bising aktif, daya tahan baterai sepanjang hari, dan kenyamanan luar biasa untuk penggunaan jangka panjang.',
   },
   {
     id: 3,
@@ -28,6 +30,7 @@ export const initialProducts: any[] = [
     reviewCount: 31,
     category: 'Elektronik',
     brand: 'TechPro',
+    description: 'Tetap terhubung dan lacak kebugaran Anda dengan Smartwatch Premium. Menampilkan desain elegan, monitor detak jantung, GPS, dan berbagai tampilan jam yang dapat disesuaikan.',
   },
   {
     id: 4,
@@ -38,6 +41,7 @@ export const initialProducts: any[] = [
     reviewCount: 15,
     category: 'Elektronik',
     brand: 'ModernStyle',
+    description: 'Bawa pesta ke mana saja dengan speaker Bluetooth portabel ini. Menghasilkan suara yang jernih dan bass yang kuat, tahan air, dan memiliki masa pakai baterai hingga 12 jam.',
   },
   {
     id: 5,
@@ -48,6 +52,7 @@ export const initialProducts: any[] = [
     reviewCount: 45,
     category: 'Fashion',
     brand: 'ModernStyle',
+    description: 'Tingkatkan gaya kasual Anda dengan T-shirt Modern kami. Terbuat dari 100% katun premium, menawarkan kenyamanan dan daya tahan. Tersedia dalam berbagai warna.',
   },
   {
     id: 6,
@@ -58,6 +63,7 @@ export const initialProducts: any[] = [
     reviewCount: 22,
     category: 'Rumah Tangga',
     brand: 'EcoLife',
+    description: 'Mulailah hari Anda dengan secangkir kopi yang sempurna. Pembuat kopi ramah lingkungan ini menggunakan filter yang dapat digunakan kembali dan menyeduh kopi dengan suhu optimal untuk rasa terbaik.',
   },
 ];
 

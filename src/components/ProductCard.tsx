@@ -3,9 +3,10 @@ import React from 'react';
 
 interface ProductCardProps {
   product: any;
+  onSelect: (product: any) => void;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) => {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('id-ID', {
       style: 'currency',
@@ -28,7 +29,14 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   };
 
   return (
-    <div className="rounded-xl overflow-hidden shadow-md transition-transform duration-300 ease-in-out hover:-translate-y-1 bg-white">
+    <div 
+      className="rounded-xl overflow-hidden shadow-md transition-transform duration-300 ease-in-out hover:-translate-y-1 bg-white cursor-pointer"
+      onClick={() => onSelect(product)}
+      onKeyPress={(e) => e.key === 'Enter' && onSelect(product)}
+      role="button"
+      tabIndex={0}
+      aria-label={`Lihat detail untuk ${product.name}`}
+      >
       <img src={product.image} alt={product.name} className="w-full h-44 object-cover bg-gray-100" />
       <div className="p-4">
         <h3 className="text-base font-semibold mb-1 text-brand-text truncate">{product.name}</h3>

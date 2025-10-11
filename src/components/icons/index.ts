@@ -7,3 +7,7 @@ export { default as CloseIcon } from './CloseIcon';
 export { default as ArrowDropDownIcon } from './ArrowDropDownIcon';
 export { default as MenuIcon } from './MenuIcon';
 export { default as ArrowLeftIcon } from './ArrowLeftIcon';
+export { default as TrashIcon } from './TrashIcon';
+export { default as AddIcon } from './AddIcon';
+export { default as RemoveIcon } from './RemoveIcon';
+export { default as LockIcon } from './LockIcon';

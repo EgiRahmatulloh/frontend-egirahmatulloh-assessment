@@ -47,7 +47,7 @@ const FilterGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ t
 
 const CheckboxOption: React.FC<{ label: string; checked: boolean; onChange: () => void; children?: React.ReactNode }> = ({ label, checked, onChange, children }) => (
     <div className="flex items-center mb-2 cursor-pointer" onClick={onChange}>
-        <input type="checkbox" checked={checked} readOnly className="mr-2 cursor-pointer accent-brand-primary" />
+        <input type="checkbox" checked={checked} readOnly className="mr-2 cursor-pointer accent-indigo-600" />
         <label className="text-sm cursor-pointer">{children || label}</label>
     </div>
 );
@@ -94,7 +94,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
   return (
     <>
     <div 
-    className={`fixed inset-0 bg-black bg-opacity-50 z-30 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+    className={`fixed inset-0 bg-transparent z-30 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
     onClick={onClose}
     aria-hidden="true"
     />
@@ -138,7 +138,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
             <input 
                 type="number" 
                 placeholder="Min" 
-                className="w-20 p-1.5 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-brand-primary focus:outline-none"
+                className="w-20 p-1.5 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-indigo-600 focus:outline-none"
                 value={filters.price.min === null ? '' : filters.price.min?.toString()}
                 onChange={e => handlePriceChange('min', e.target.value)}
             />
@@ -146,7 +146,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
              <input 
                 type="number" 
                 placeholder="Max" 
-                className="w-20 p-1.5 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-brand-primary focus:outline-none"
+                className="w-20 p-1.5 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-indigo-600 focus:outline-none"
                 value={filters.price.max === null ? '' : filters.price.max?.toString()}
                 onChange={e => handlePriceChange('max', e.target.value)}
             />
@@ -171,9 +171,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
           <div className="mt-5 pt-4 border-t border-gray-200">
               <h3 className="text-sm font-semibold mb-2.5 text-brand-subtext">Filter Aktif</h3>
               <div className="flex flex-wrap gap-2">
-                {filters.categories.map(c => <div key={c} className="inline-flex items-center gap-1 bg-indigo-100 text-brand-primary px-2.5 py-1 rounded-full text-xs font-medium">{c} <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleCategoryChange(c)} /></div>)}
-                {filters.brands.map(b => <div key={b} className="inline-flex items-center gap-1 bg-indigo-100 text-brand-primary px-2.5 py-1 rounded-full text-xs font-medium">{b} <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleBrandChange(b)} /></div>)}
-                {filters.ratings.map(r => <div key={r} className="inline-flex items-center gap-1 bg-indigo-100 text-brand-primary px-2.5 py-1 rounded-full text-xs font-medium">{r}+ Bintang <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleRatingChange(r)} /></div>)}
+                {filters.categories.map(c => <div key={c} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{c} <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleCategoryChange(c)} /></div>)}
+                {filters.brands.map(b => <div key={b} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{b} <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleBrandChange(b)} /></div>)}
+                {filters.ratings.map(r => <div key={r} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{r}+ Bintang <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleRatingChange(r)} /></div>)}
               </div>
               <div className="text-xs text-red-500 cursor-pointer mt-3 hover:underline" onClick={onClearFilters}>Hapus Semua Filter</div>
           </div>

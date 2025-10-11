@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeftIcon, TrashIcon, ShoppingCartIcon, AddIcon, RemoveIcon, LockIcon } from './icons';
+import { ArrowLeft, Trash2, ShoppingCart, Plus, Minus, Lock } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
 
 // From ProductDetail.tsx
@@ -72,7 +72,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping, onGoT
   if (cartItems.length === 0) {
     return (
       <section className="flex-1 bg-white rounded-2xl p-8 shadow-lg text-center animate-fade-in w-full flex flex-col items-center justify-center">
-        <ShoppingCartIcon className="w-24 h-24 text-gray-300 mb-6" />
+        <ShoppingCart className="w-24 h-24 text-gray-300 mb-6" />
         <h1 className="text-2xl font-bold text-brand-text mb-4">Keranjang Belanja Anda Kosong</h1>
         <p className="text-brand-subtext mb-6">Sepertinya Anda belum menambahkan produk apa pun.</p>
         <button
@@ -108,18 +108,18 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping, onGoT
                     <p className="text-sm text-brand-subtext mb-2">{formatCurrency(item.price)}</p>
                     <div className="flex items-center gap-3">
                       <button onClick={() => handleQuantityChange(item.id, item.quantity - 1)} className="w-8 h-8 rounded-full border flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" aria-label="Kurangi kuantitas">
-                        <RemoveIcon className="w-4 h-4" />
+                        <Minus className="w-4 h-4" />
                       </button>
                       <span className="font-semibold w-6 text-center">{item.quantity}</span>
                       <button onClick={() => handleQuantityChange(item.id, item.quantity + 1)} className="w-8 h-8 rounded-full border flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" aria-label="Tambah kuantitas">
-                        <AddIcon className="w-4 h-4" />
+                        <Plus className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                   <div className="text-right self-end sm:self-center">
                     <p className="font-bold text-indigo-600 text-lg">{formatCurrency(item.price * item.quantity)}</p>
                     <button onClick={() => handleRemoveItem(item.id)} className="text-red-500 hover:text-red-700 mt-2 text-sm flex items-center gap-1" aria-label={`Hapus ${item.name} dari keranjang`}>
-                      <TrashIcon className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" />
                       <span>Hapus</span>
                     </button>
                   </div>
@@ -164,11 +164,11 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping, onGoT
               <button onClick={handleApplyPromo} className="px-4 bg-gray-100 text-brand-text rounded-lg font-semibold hover:bg-gray-200 text-sm">Terapkan</button>
             </div>
             <button onClick={onGoToCheckout} className="w-full mt-2 bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center gap-2">
-              <LockIcon className="w-5 h-5"/>
+              <Lock className="w-5 h-5"/>
               Lanjut ke Checkout
             </button>
              <button onClick={onBackToShopping} className="w-full flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-indigo-600 transition-colors mt-4">
-              <ArrowLeftIcon className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4" />
               <span>Lanjutkan Belanja</span>
             </button>
           </div>

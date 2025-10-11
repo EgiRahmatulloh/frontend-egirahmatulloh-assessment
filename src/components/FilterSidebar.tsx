@@ -1,5 +1,5 @@
 import React from 'react';
-import { FilterListIcon, CloseIcon } from './icons';
+import { Filter, X } from 'lucide-react';
 
 interface PriceRange {
   min: number | null;
@@ -102,11 +102,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
     <aside className={`fixed top-0 left-0 w-64 h-full bg-white shadow-lg p-5 z-40 transform transition-transform lg:transform-none lg:static lg:shadow-none lg:w-72 ${isOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
       <div className='flex justify-between items-center mb-4'>
         <h2 className='text-lg font-semibold text-brand-text flex items-center gap-2'>
-        <FilterListIcon className="w-5 h-5" />
+        <Filter className="w-5 h-5" />
         Filter Produk
       </h2>
       <button onClick={onClose} className="lg:hidden text-gray-500 hover:text-gray-800" aria-label="Tutup Sidebar">
-        <CloseIcon className="w-6 h-6" />
+        <X className="w-6 h-6" />
       </button>
       </div>
 
@@ -170,9 +170,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
           <div className="mt-5 pt-4 border-t border-gray-200">
               <h3 className="text-sm font-semibold mb-2.5 text-brand-subtext">Filter Aktif</h3>
               <div className="flex flex-wrap gap-2">
-                {filters.categories.map(c => <div key={c} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{c} <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleCategoryChange(c)} /></div>)}
-                {filters.brands.map(b => <div key={b} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{b} <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleBrandChange(b)} /></div>)}
-                {filters.ratings.map(r => <div key={r} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{r}+ Bintang <CloseIcon className="w-3 h-3 cursor-pointer" onClick={() => handleRatingChange(r)} /></div>)}
+                {filters.categories.map(c => <div key={c} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{c} <X className="w-3 h-3 cursor-pointer" onClick={() => handleCategoryChange(c)} /></div>)}
+                {filters.brands.map(b => <div key={b} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{b} <X className="w-3 h-3 cursor-pointer" onClick={() => handleBrandChange(b)} /></div>)}
+                {filters.ratings.map(r => <div key={r} className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-full text-xs font-medium">{r}+ Bintang <X className="w-3 h-3 cursor-pointer" onClick={() => handleRatingChange(r)} /></div>)}
               </div>
               <div className="text-xs text-red-500 cursor-pointer mt-3 hover:underline" onClick={onClearFilters}>Hapus Semua Filter</div>
           </div>

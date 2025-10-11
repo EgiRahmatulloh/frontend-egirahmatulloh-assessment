@@ -1,4 +1,3 @@
-
 import { CreditCard, Landmark, Smartphone } from 'lucide-react';
 import React from 'react';
 import type { Product, FilterOptions } from '../types';
@@ -102,7 +101,7 @@ export const deliveryOptions = [
 ];
 
 export const paymentMethods = [
-    { id: 'pay1', name: 'Kartu Kredit/Debit', desc: 'Visa, Mastercard, JCB', icon: React.createElement(CreditCard, { className: "w-6 h-6 text-indigo-600" }) },
-    { id: 'pay2', name: 'Transfer Bank', desc: 'BCA, Mandiri, BNI, BRI', icon: React.createElement(Landmark, { className: "w-6 h-6 text-indigo-600" }) },
-    { id: 'pay3', name: 'E-Wallet', desc: 'GoPay, OVO, DANA, ShopeePay', icon: React.createElement(Smartphone, { className: "w-6 h-6 text-indigo-600" }) },
+    { id: 'pay1', name: 'Kartu Kredit/Debit', desc: 'Visa, Mastercard, JCB', icon: React.createElement(CreditCard, { className: "w-6 h-6 text-indigo-600" }), disabled: false },
+    { id: 'pay2', name: 'Transfer Bank', desc: 'BCA, Mandiri, BNI, BRI', icon: React.createElement(Landmark, { className: "w-6 h-6 text-indigo-600" }), disabled: true },
+    { id: 'pay3', name: 'E-Wallet', desc: 'GoPay, OVO, DANA, ShopeePay', icon: React.createElement(Smartphone, { className: "w-6 h-6 text-indigo-600" }), disabled: true },
 ];

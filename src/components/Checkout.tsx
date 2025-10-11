@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { AddIcon, ArrowLeftIcon, LockIcon, LocationOnIcon, LocalShippingIcon, PaymentIcon, CreditCardIcon, AccountBalanceIcon, SmartphoneIcon, VerifiedUserIcon } from './icons';
+import { Plus, ArrowLeft, Lock, MapPin, Truck, CreditCard, Landmark, Smartphone, ShieldCheck } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
 
 interface Product {
@@ -35,9 +35,9 @@ const deliveryOptions = [
 ];
 
 const paymentMethods = [
-    { id: 'pay1', name: 'Kartu Kredit/Debit', desc: 'Visa, Mastercard, JCB', icon: <CreditCardIcon className="w-6 h-6 text-indigo-600" /> },
-    { id: 'pay2', name: 'Transfer Bank', desc: 'BCA, Mandiri, BNI, BRI', icon: <AccountBalanceIcon className="w-6 h-6 text-indigo-600" /> },
-    { id: 'pay3', name: 'E-Wallet', desc: 'GoPay, OVO, DANA, ShopeePay', icon: <SmartphoneIcon className="w-6 h-6 text-indigo-600" /> },
+    { id: 'pay1', name: 'Kartu Kredit/Debit', desc: 'Visa, Mastercard, JCB', icon: <CreditCard className="w-6 h-6 text-indigo-600" /> },
+    { id: 'pay2', name: 'Transfer Bank', desc: 'BCA, Mandiri, BNI, BRI', icon: <Landmark className="w-6 h-6 text-indigo-600" /> },
+    { id: 'pay3', name: 'E-Wallet', desc: 'GoPay, OVO, DANA, ShopeePay', icon: <Smartphone className="w-6 h-6 text-indigo-600" /> },
 ];
 
 const Checkout: React.FC<CheckoutProps> = ({ cartItems, onBackToCart }) => {
@@ -66,7 +66,7 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, onBackToCart }) => {
                     
                     {/* Address Section */}
                     <div className="bg-white rounded-2xl p-6 shadow-lg">
-                        <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><LocationOnIcon className="w-6 h-6"/> Alamat Pengiriman</h2>
+                        <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><MapPin className="w-6 h-6"/> Alamat Pengiriman</h2>
                         <div className="space-y-4">
                             {addresses.map(address => (
                                 <div key={address.id} onClick={() => setSelectedAddress(address.id)} className={`p-4 border rounded-lg cursor-pointer transition-all ${selectedAddress === address.id ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 hover:bg-gray-50'}`}>
@@ -78,14 +78,14 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, onBackToCart }) => {
                                 </div>
                             ))}
                             <button className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-indigo-500 text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition-colors">
-                                <AddIcon className="w-5 h-5" /> Tambah Alamat Baru
+                                <Plus className="w-5 h-5" /> Tambah Alamat Baru
                             </button>
                         </div>
                     </div>
 
                     {/* Delivery Section */}
                      <div className="bg-white rounded-2xl p-6 shadow-lg">
-                        <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><LocalShippingIcon className="w-6 h-6"/> Opsi Pengiriman</h2>
+                        <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><Truck className="w-6 h-6"/> Opsi Pengiriman</h2>
                         <div className="space-y-4">
                             {deliveryOptions.map(option => (
                                 <div key={option.id} onClick={() => setSelectedDelivery(option.id)} className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${selectedDelivery === option.id ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 hover:bg-gray-50'}`}>
@@ -102,7 +102,7 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, onBackToCart }) => {
 
                     {/* Payment Section */}
                     <div className="bg-white rounded-2xl p-6 shadow-lg">
-                        <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><PaymentIcon className="w-6 h-6"/> Metode Pembayaran</h2>
+                        <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><CreditCard className="w-6 h-6"/> Metode Pembayaran</h2>
                          <div className="space-y-4">
                             {paymentMethods.map(method => (
                                 <div key={method.id} onClick={() => setSelectedPayment(method.id)} className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${selectedPayment === method.id ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 hover:bg-gray-50'}`}>
@@ -144,13 +144,13 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, onBackToCart }) => {
                             <span className="text-brand-text">Total</span><span className="text-2xl text-indigo-600">{formatCurrency(total)}</span>
                         </div>
                         <button className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center gap-2">
-                            <LockIcon className="w-5 h-5"/>Buat Pesanan
+                            <Lock className="w-5 h-5"/>Buat Pesanan
                         </button>
                         <button onClick={onBackToCart} className="w-full flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-indigo-600 transition-colors mt-4">
-                            <ArrowLeftIcon className="w-4 h-4" />Kembali ke Keranjang
+                            <ArrowLeft className="w-4 h-4" />Kembali ke Keranjang
                         </button>
                         <div className="flex items-center justify-center gap-2 mt-4 text-green-600 text-sm">
-                            <VerifiedUserIcon className="w-4 h-4"/>
+                            <ShieldCheck className="w-4 h-4"/>
                             <span>Checkout Aman dan Terjamin</span>
                         </div>
                     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeftIcon, ShoppingCartIcon } from './icons';
+import { ArrowLeft, ShoppingCart } from 'lucide-react';
 
 interface Product {
   id: number;
@@ -45,7 +45,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
     <section className="flex-1 bg-white rounded-2xl p-5 sm:p-8 shadow-lg min-w-0 animate-fade-in w-full">
       <div className="mb-6">
         <button onClick={onBack} className="flex items-center gap-2 text-sm text-gray-500 hover:text-indigo-600 transition-colors">
-          <ArrowLeftIcon className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Produk</span>
         </button>
       </div>
@@ -75,7 +75,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
                 onClick={() => onAddToCart(product)}
                 className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-opacity-90 transition-all duration-300"
               >
-                <ShoppingCartIcon className="w-5 h-5" />
+                <ShoppingCart className="w-5 h-5" />
                 <span>Tambah ke Keranjang</span>
               </button>
               <button className="flex-1 bg-transparent border-2 border-indigo-600 text-indigo-600 font-semibold py-3 px-6 rounded-lg hover:bg-indigo-50 transition-all duration-300">

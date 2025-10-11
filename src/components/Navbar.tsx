@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingBagIcon, SearchIcon, PersonIcon, ShoppingCartIcon, MenuIcon, CloseIcon } from './icons';
+import { ShoppingBag, Search, User, ShoppingCart, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   cartItemCount: number;
@@ -34,7 +34,7 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart }) => {
   return (
     <nav className="bg-white px-4 sm:px-10 py-3 flex justify-between items-center shadow-md relative z-20">
       <div className="text-2xl font-bold text-indigo-600 flex items-center gap-2">
-        <ShoppingBagIcon className="w-6 h-6" />
+        <ShoppingBag className="w-6 h-6" />
         <span>ShopKu</span>
       </div>
       <div className="hidden lg:flex gap-6 items-center">
@@ -47,18 +47,18 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart }) => {
       <div className="flex gap-4 items-center">
         <div className="hidden lg:flex gap-4 items-center">
             <NavIconButton>
-                <SearchIcon className="w-5 h-5 text-brand-subtext" />
+                <Search className="w-5 h-5 text-brand-subtext" />
             </NavIconButton>
             <NavIconButton>
-                <PersonIcon className="w-5 h-5 text-brand-subtext" />
+                <User className="w-5 h-5 text-brand-subtext" />
             </NavIconButton>
         </div>
         <NavIconButton badge={cartItemCount > 0 ? cartItemCount : undefined} onClick={onShowCart}>
-            <ShoppingCartIcon className="w-5 h-5 text-brand-subtext" />
+            <ShoppingCart className="w-5 h-5 text-brand-subtext" />
         </NavIconButton>
         <div className="lg:hidden">
             <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-brand-text p-1">
-                {isMenuOpen ? <CloseIcon className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
+                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
         </div>
       </div>
@@ -74,10 +74,10 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart }) => {
                    <div className="border-t my-2"></div>
                    <div className="flex justify-center gap-4 py-2">
                        <NavIconButton>
-                          <SearchIcon className="w-5 h-5 text-brand-subtext" />
+                          <Search className="w-5 h-5 text-brand-subtext" />
                       </NavIconButton>
                       <NavIconButton>
-                          <PersonIcon className="w-5 h-5 text-brand-subtext" />
+                          <User className="w-5 h-5 text-brand-subtext" />
                       </NavIconButton>
                    </div>
               </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import ProductCard from './ProductCard';
-import { ArrowDropDownIcon, FilterListIcon } from './icons';
+import { ArrowDown, Filter } from 'lucide-react';
 
 interface ProductGridProps {
   products: any[];
@@ -21,13 +21,13 @@ const ProductGrid: React.FC<ProductGridProps> = ({ products, onOpenFilters, onPr
             className="lg:hidden flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer hover:bg-gray-100"
             aria-label="Buka filter"
           >
-            <FilterListIcon className="w-5 h-5" />
+            <Filter className="w-5 h-5" />
             <span>Filter</span>
           </button>
           <div className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer">
             <span>Urutkan:</span>
             <span className="font-medium">Relevansi</span>
-            <ArrowDropDownIcon className="w-5 h-5" />
+            <ArrowDown className="w-5 h-5" />
           </div>
         </div>
       </header>

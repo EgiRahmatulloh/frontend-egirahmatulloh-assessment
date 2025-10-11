@@ -1,8 +1,7 @@
-
 import React, { useMemo } from 'react';
 import { Plus, ArrowLeft, Lock, MapPin, Truck, CreditCard, ShieldCheck } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
-import { addresses, deliveryOptions, paymentMethods } from '../components/product';
+import { addresses, deliveryOptions, paymentMethods } from './product';
 
 import type { CartItem } from '../types';
 
@@ -89,16 +88,39 @@ const Checkout: React.FC<CheckoutProps> = ({
                     <div className="bg-white rounded-2xl p-6 shadow-lg">
                         <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><CreditCard className="w-6 h-6"/> Metode Pembayaran</h2>
                          <div className="space-y-4">
-                            {paymentMethods.map(method => (
-                                <div key={method.id} onClick={() => setSelectedPaymentId(method.id)} className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${selectedPaymentId === method.id ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 hover:bg-gray-50'}`}>
-                                    <input type="radio" name="payment" checked={selectedPaymentId === method.id} readOnly className="mr-4 accent-indigo-600"/>
-                                    <div className="w-10 h-10 flex items-center justify-center mr-4 rounded-lg bg-gray-100">{method.icon}</div>
-                                    <div className="flex-1">
-                                        <h3 className="font-semibold text-brand-text">{method.name}</h3>
-                                        <p className="text-sm text-brand-subtext">{method.desc}</p>
+                            {paymentMethods.map(method => {
+                                const isDisabled = (method as any).disabled;
+                                const isSelected = selectedPaymentId === method.id;
+
+                                return (
+                                    <div 
+                                        key={method.id} 
+                                        onClick={() => !isDisabled && setSelectedPaymentId(method.id)} 
+                                        className={`flex items-center p-4 border rounded-lg transition-all ${
+                                            isDisabled 
+                                                ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed' 
+                                                : `cursor-pointer ${isSelected ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 hover:bg-gray-50'}`
+                                        }`}
+                                    >
+                                        <input 
+                                            type="radio" 
+                                            name="payment" 
+                                            checked={isSelected} 
+                                            readOnly 
+                                            disabled={isDisabled}
+                                            className="mr-4 accent-indigo-600 disabled:accent-gray-300"
+                                        />
+                                        <div className={`w-10 h-10 flex items-center justify-center mr-4 rounded-lg ${isDisabled ? 'bg-gray-200' : 'bg-gray-100'}`}>
+                                            {React.cloneElement(method.icon, { className: `w-6 h-6 ${isDisabled ? 'text-gray-400' : 'text-indigo-600'}` })}
+                                        </div>
+                                        <div className="flex-1">
+                                            <h3 className={`font-semibold ${isDisabled ? 'text-gray-500' : 'text-brand-text'}`}>{method.name}</h3>
+                                            <p className="text-sm text-brand-subtext">{method.desc}</p>
+                                        </div>
+                                        {isDisabled && <span className="text-xs font-semibold text-gray-500 uppercase px-2 py-1 bg-gray-200 rounded">Segera Hadir</span>}
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 </main>

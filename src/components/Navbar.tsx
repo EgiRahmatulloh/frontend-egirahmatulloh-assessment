@@ -1,34 +1,39 @@
 import React, { useState } from 'react';
 import { ShoppingBagIcon, SearchIcon, PersonIcon, ShoppingCartIcon, MenuIcon, CloseIcon } from './icons';
 
+interface NavbarProps {
+  cartItemCount: number;
+  onShowCart: () => void;
+}
+
 const NavItem: React.FC<{ children: React.ReactNode; active?: boolean }> = ({ children, active }) => (
   <div className="relative cursor-pointer">
-    <span className={`block lg:inline text-base font-medium transition-colors p-3 lg:p-0 rounded-md hover:bg-gray-100 lg:hover:bg-transparent ${active ? 'text-brand-primary' : 'text-brand-subtext hover:text-brand-primary'}`}>
+    <span className={`block lg:inline text-base font-medium transition-colors p-3 lg:p-0 rounded-md hover:bg-gray-100 lg:hover:bg-transparent ${active ? 'text-indigo-600' : 'text-gray-500 hover:text-indigo-600'}`}>
       {children}
     </span>
-    {active && <div className="absolute -bottom-3 left-0 w-full h-[3px] bg-brand-primary rounded-full hidden lg:block" />}
+    {active && <div className="absolute -bottom-3 left-0 w-full h-[3px] bg-indigo-600 rounded-full hidden lg:block" />}
   </div>
 );
 
-const NavIconButton: React.FC<{ children: React.ReactNode; badge?: number }> = ({ children, badge }) => (
-    <div className="relative w-10 h-10 rounded-full bg-gray-100 flex justify-center items-center cursor-pointer transition-colors hover:bg-indigo-100">
+const NavIconButton: React.FC<{ children: React.ReactNode; badge?: number, onClick?: () => void }> = ({ children, badge, onClick }) => (
+    <div onClick={onClick} className="relative w-10 h-10 rounded-full bg-gray-100 flex justify-center items-center cursor-pointer transition-colors hover:bg-indigo-100">
         {children}
-        {badge && (
+        {badge ? (
             <div className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-[18px] h-[18px] rounded-full flex justify-center items-center">
                 {badge}
             </div>
-        )}
+        ) : null}
     </div>
 );
 
 
-const Navbar: React.FC = () => {
+const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navLinks = ['Beranda', 'Tentang Kami', 'Kontak'];
 
   return (
     <nav className="bg-white px-4 sm:px-10 py-3 flex justify-between items-center shadow-md relative z-20">
-      <div className="text-2xl font-bold text-brand-primary flex items-center gap-2">
+      <div className="text-2xl font-bold text-indigo-600 flex items-center gap-2">
         <ShoppingBagIcon className="w-6 h-6" />
         <span>ShopKu</span>
       </div>
@@ -48,7 +53,7 @@ const Navbar: React.FC = () => {
                 <PersonIcon className="w-5 h-5 text-brand-subtext" />
             </NavIconButton>
         </div>
-        <NavIconButton badge={3}>
+        <NavIconButton badge={cartItemCount > 0 ? cartItemCount : undefined} onClick={onShowCart}>
             <ShoppingCartIcon className="w-5 h-5 text-brand-subtext" />
         </NavIconButton>
         <div className="lg:hidden">

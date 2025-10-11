@@ -40,7 +40,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) => {
       <img src={product.image} alt={product.name} className="w-full h-44 object-cover bg-gray-100" />
       <div className="p-4">
         <h3 className="text-base font-semibold mb-1 text-brand-text truncate">{product.name}</h3>
-        <p className="text-lg font-bold text-brand-primary mb-2">{formatCurrency(product.price)}</p>
+        <p className="text-lg font-bold text-indigo-600 mb-2">{formatCurrency(product.price)}</p>
         <div className="flex items-center gap-1.5">
           <span className="text-yellow-400 text-sm">
             {renderStars(product.rating)}

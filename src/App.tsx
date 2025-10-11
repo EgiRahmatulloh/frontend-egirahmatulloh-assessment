@@ -13,6 +13,7 @@ const App: React.FC = () => {
     price: { min: null, max: null },
     ratings: [],
   });
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const filteredProducts = useMemo(() => {
     return products.filter(product => {
@@ -38,23 +39,28 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="bg-gray-50 font-sans text-brand-text">
+    <div className="bg-gray-50 font-sans text-brand-text min-h-screen">
       <main className="w-full min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
-        <div className="absolute w-[300px] h-[300px] bg-brand-secondary rounded-full -top-24 -left-24 filter blur-2xl z-0 opacity-60"></div>
-        <div className="absolute w-[250px] h-[250px] bg-brand-primary rounded-full -bottom-12 -right-12 filter blur-2xl z-0 opacity-30"></div>
+        <div className="absolute w-[400px] h-[400px] lg:w-[600px] lg:h-[600px] bg-brand-secondary rounded-full -top-48 -left-48 filter blur-3xl z-0 opacity-40"></div>
+        <div className="absolute w-[350px] h-[350px] lg:w-[500px] lg:h-[500px] bg-brand-primary rounded-full -bottom-24 -right-24 filter blur-3xl z-0 opacity-20"></div>
         
-        <div className="relative z-10">
+        <div className="relative z-10 flex flex-col h-screen">
           <Navbar />
-          <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex-1 overflow-y-auto">
             <Header />
-            <div className="flex flex-col md:flex-row gap-5 pb-10">
+            <div className="flex flex-col lg:flex-row gap-5 px-4 sm:px-6 lg:px-10 pb-10">
               <FilterSidebar 
                 filters={filters} 
                 setFilters={setFilters} 
                 options={filterOptions}
                 onClearFilters={handleClearFilters}
+                isOpen={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
               />
-              <ProductGrid products={filteredProducts} />
+              <ProductGrid 
+              products={filteredProducts} 
+              onOpenFilters={() => setIsSidebarOpen(true)}
+                />
             </div>
           </div>
         </div>

@@ -1,11 +1,12 @@
 import React from 'react';
 import ProductCard from './ProductCard';
 import { ArrowDown, Filter } from 'lucide-react';
+import type { Product } from '../types';
 
 interface ProductGridProps {
-  products: any[];
+  products: Product[];
   onOpenFilters: () => void;
-  onProductSelect: (product: any) => void;
+  onProductSelect: (product: Product) => void;
 }
 
 const ProductGrid: React.FC<ProductGridProps> = ({ products, onOpenFilters, onProductSelect }) => {

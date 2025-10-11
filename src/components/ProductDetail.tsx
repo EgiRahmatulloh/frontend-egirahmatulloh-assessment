@@ -1,17 +1,7 @@
 import React from 'react';
 import { ArrowLeft, ShoppingCart } from 'lucide-react';
 
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-  rating: number;
-  reviewCount: number;
-  category: string;
-  brand: string;
-  description: string;
-}
+import type { Product } from '../types';
 
 interface ProductDetailProps {
   product: Product;

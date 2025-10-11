@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import Header from './components/Header';
@@ -5,6 +6,7 @@ import FilterSidebar from './components/FilterSidebar';
 import ProductGrid from './components/ProductGrid';
 import ProductDetail from './components/ProductDetail';
 import Cart from './components/Cart';
+import Checkout from './components/Checkout';
 import { initialProducts, filterOptions } from './components/product';
 
 interface Product {
@@ -26,8 +28,9 @@ interface CartItem extends Product {
 const App: React.FC = () => {
   const [products] = useState<Product[]>(initialProducts);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [cart, setCart] = useState<CartItem[]>([]);
-  type View = 'list' | 'detail' | 'cart';
+  // FIX: The lazy initializer function for useState should not take any arguments.
+  const [cart, setCart] = useState<CartItem[]>(() => initialProducts.slice(0,3).map((p, i) => ({...p, quantity: i === 1 ? 2 : 1})));
+  type View = 'list' | 'detail' | 'cart' | 'checkout';
   const [view, setView] = useState<View>('list');
 
   const [filters, setFilters] = useState<any>({
@@ -89,7 +92,41 @@ const App: React.FC = () => {
     setView('cart');
   };
 
+  const handleGoToCheckout = () => {
+    setView('checkout');
+  };
+
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const renderContent = () => {
+    switch (view) {
+      case 'detail':
+        return selectedProduct ? <ProductDetail product={selectedProduct} onBack={handleBackToList} onAddToCart={handleAddToCart} /> : null;
+      case 'cart':
+        return <Cart cartItems={cart} setCart={setCart} onBackToShopping={handleBackToList} onGoToCheckout={handleGoToCheckout} />;
+      case 'checkout':
+        return <Checkout cartItems={cart} onBackToCart={handleShowCart} />;
+      case 'list':
+      default:
+        return (
+          <>
+            <FilterSidebar 
+              filters={filters} 
+              setFilters={setFilters} 
+              options={filterOptions}
+              onClearFilters={handleClearFilters}
+              isOpen={isSidebarOpen}
+              onClose={() => setIsSidebarOpen(false)}
+            />
+            <ProductGrid 
+              products={filteredProducts} 
+              onOpenFilters={() => setIsSidebarOpen(true)}
+              onProductSelect={handleProductSelect}
+            />
+          </>
+        );
+    }
+  };
 
   return (
     <div className="bg-gray-50 font-sans text-brand-text min-h-screen">
@@ -100,29 +137,9 @@ const App: React.FC = () => {
         <div className="relative z-10 flex flex-col h-screen">
           <Navbar cartItemCount={cartItemCount} onShowCart={handleShowCart} />
           <div className="flex-1 overflow-y-auto">
-            <Header />
+            {view !== 'checkout' && <Header />}
             <div className="flex flex-col lg:flex-row gap-5 px-4 sm:px-6 lg:px-10 pb-10">
-              {view === 'detail' && selectedProduct ? (
-                <ProductDetail product={selectedProduct} onBack={handleBackToList} onAddToCart={handleAddToCart} />
-              ) : view === 'cart' ? (
-                <Cart cartItems={cart} setCart={setCart} onBackToShopping={handleBackToList} />
-              ) : (
-                <>
-                  <FilterSidebar 
-                    filters={filters} 
-                    setFilters={setFilters} 
-                    options={filterOptions}
-                    onClearFilters={handleClearFilters}
-                    isOpen={isSidebarOpen}
-                    onClose={() => setIsSidebarOpen(false)}
-                  />
-                  <ProductGrid 
-                    products={filteredProducts} 
-                    onOpenFilters={() => setIsSidebarOpen(true)}
-                    onProductSelect={handleProductSelect}
-                  />
-                </>
-              )}
+              {renderContent()}
             </div>
           </div>
         </div>

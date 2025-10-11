@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeftIcon, TrashIcon, ShoppingCartIcon, AddIcon, RemoveIcon, LockIcon } from './icons';
+import CheckoutSteps from './CheckoutSteps';
 
 // From ProductDetail.tsx
 interface Product {
@@ -22,9 +23,10 @@ interface CartProps {
   cartItems: CartItem[];
   setCart: React.Dispatch<React.SetStateAction<CartItem[]>>;
   onBackToShopping: () => void;
+  onGoToCheckout: () => void;
 }
 
-const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping }) => {
+const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping, onGoToCheckout }) => {
   const [promoCode, setPromoCode] = useState('');
   const [discount, setDiscount] = useState(0);
 
@@ -85,47 +87,50 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping }) => 
 
   return (
     <section className="flex-1 min-w-0 animate-fade-in w-full">
-      <div className="mb-6">
+      <header className="mb-8">
           <h1 className="text-4xl font-bold text-brand-text mb-2">Keranjang Belanja</h1>
           <p className="text-lg text-brand-subtext">Kelola produk yang akan Anda beli.</p>
-      </div>
+      </header>
       
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-lg">
-          <div className="flex justify-between items-center mb-5 pb-4 border-b border-gray-200">
-            <h2 className="text-xl font-semibold text-brand-text">Keranjang Saya ({cartItems.length})</h2>
-          </div>
-          <div className="space-y-4">
-            {cartItems.map(item => (
-              <div key={item.id} className="flex flex-col sm:flex-row items-center gap-4 py-4 border-b border-gray-200 last:border-b-0">
-                <img src={item.image} alt={item.name} className="w-28 h-28 object-cover rounded-lg bg-gray-100" />
-                <div className="flex-1">
-                  <h2 className="font-semibold text-brand-text text-lg">{item.name}</h2>
-                  <p className="text-sm text-brand-subtext mb-2">{formatCurrency(item.price)}</p>
-                  <div className="flex items-center gap-3">
-                    <button onClick={() => handleQuantityChange(item.id, item.quantity - 1)} className="w-8 h-8 rounded-full border flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" aria-label="Kurangi kuantitas">
-                      <RemoveIcon className="w-4 h-4" />
-                    </button>
-                    <span className="font-semibold w-6 text-center">{item.quantity}</span>
-                    <button onClick={() => handleQuantityChange(item.id, item.quantity + 1)} className="w-8 h-8 rounded-full border flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" aria-label="Tambah kuantitas">
-                      <AddIcon className="w-4 h-4" />
+      <div className="grid lg:grid-cols-3 gap-8 items-start">
+        <main className="lg:col-span-2 space-y-6">
+          <CheckoutSteps currentStep="Keranjang" />
+          <div className="bg-white rounded-2xl p-6 shadow-lg">
+            <div className="flex justify-between items-center mb-5 pb-4 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-brand-text">Keranjang Saya ({cartItems.length})</h2>
+            </div>
+            <div className="space-y-4">
+              {cartItems.map(item => (
+                <div key={item.id} className="flex flex-col sm:flex-row items-center gap-4 py-4 border-b border-gray-200 last:border-b-0">
+                  <img src={item.image} alt={item.name} className="w-28 h-28 object-cover rounded-lg bg-gray-100" />
+                  <div className="flex-1">
+                    <h2 className="font-semibold text-brand-text text-lg">{item.name}</h2>
+                    <p className="text-sm text-brand-subtext mb-2">{formatCurrency(item.price)}</p>
+                    <div className="flex items-center gap-3">
+                      <button onClick={() => handleQuantityChange(item.id, item.quantity - 1)} className="w-8 h-8 rounded-full border flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" aria-label="Kurangi kuantitas">
+                        <RemoveIcon className="w-4 h-4" />
+                      </button>
+                      <span className="font-semibold w-6 text-center">{item.quantity}</span>
+                      <button onClick={() => handleQuantityChange(item.id, item.quantity + 1)} className="w-8 h-8 rounded-full border flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" aria-label="Tambah kuantitas">
+                        <AddIcon className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="text-right self-end sm:self-center">
+                    <p className="font-bold text-indigo-600 text-lg">{formatCurrency(item.price * item.quantity)}</p>
+                    <button onClick={() => handleRemoveItem(item.id)} className="text-red-500 hover:text-red-700 mt-2 text-sm flex items-center gap-1" aria-label={`Hapus ${item.name} dari keranjang`}>
+                      <TrashIcon className="w-4 h-4" />
+                      <span>Hapus</span>
                     </button>
                   </div>
                 </div>
-                <div className="text-right self-end sm:self-center">
-                  <p className="font-bold text-indigo-600 text-lg">{formatCurrency(item.price * item.quantity)}</p>
-                  <button onClick={() => handleRemoveItem(item.id)} className="text-red-500 hover:text-red-700 mt-2 text-sm flex items-center gap-1" aria-label={`Hapus ${item.name} dari keranjang`}>
-                    <TrashIcon className="w-4 h-4" />
-                    <span>Hapus</span>
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        </main>
         
-        <div className="lg:col-span-1">
-          <div className="bg-white rounded-2xl p-6 shadow-lg h-fit">
+        <aside className="lg:col-span-1">
+          <div className="bg-white rounded-2xl p-6 shadow-lg h-fit sticky top-6">
             <h2 className="text-xl font-semibold mb-5 pb-4 border-b border-gray-200 text-brand-text">Ringkasan Pesanan</h2>
             <div className="space-y-3 mb-4">
               <div className="flex justify-between">
@@ -158,7 +163,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping }) => 
               />
               <button onClick={handleApplyPromo} className="px-4 bg-gray-100 text-brand-text rounded-lg font-semibold hover:bg-gray-200 text-sm">Terapkan</button>
             </div>
-            <button className="w-full mt-2 bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center gap-2">
+            <button onClick={onGoToCheckout} className="w-full mt-2 bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center gap-2">
               <LockIcon className="w-5 h-5"/>
               Lanjut ke Checkout
             </button>
@@ -167,7 +172,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping }) => 
               <span>Lanjutkan Belanja</span>
             </button>
           </div>
-        </div>
+        </aside>
       </div>
     </section>
   );

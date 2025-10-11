@@ -94,7 +94,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
   return (
     <>
     <div 
-    className={`fixed inset-0 bg-transparent z-30 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+    className={`fixed inset-0 bg-black bg-opacity-50 z-30 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
     onClick={onClose}
     aria-hidden="true"
     />
@@ -115,7 +115,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
         {options.categories.map(cat => (
           <CheckboxOption 
             key={cat.name} 
-            label={`${cat.name} (${cat.count})`}
+            label={cat.name}
             checked={filters.categories.includes(cat.name)}
             onChange={() => handleCategoryChange(cat.name)}
           />
@@ -126,7 +126,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
          {options.brands.map(brand => (
           <CheckboxOption 
             key={brand.name} 
-            label={`${brand.name} (${brand.count})`}
+            label={brand.name}
             checked={filters.brands.includes(brand.name)}
             onChange={() => handleBrandChange(brand.name)}
           />
@@ -162,7 +162,6 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, setFilters, opti
                 onChange={() => handleRatingChange(rating.stars)}
             >
                 <span className="text-yellow-400">{'★'.repeat(rating.stars)}{'☆'.repeat(5 - rating.stars)}</span>
-                <span className="ml-1 text-xs">({rating.count})</span>
             </CheckboxOption>
         ))}
       </FilterGroup>

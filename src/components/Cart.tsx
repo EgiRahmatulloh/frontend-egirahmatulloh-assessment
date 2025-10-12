@@ -24,7 +24,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping, onGoT
     }).format(amount);
   };
 
-  const handleQuantityChange = (productId: number, quantity: number) => {
+  const handleQuantityChange = (productId: string, quantity: number) => {
     if (quantity < 1) {
       handleRemoveItem(productId);
       return;
@@ -36,7 +36,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping, onGoT
     );
   };
 
-  const handleRemoveItem = (productId: number) => {
+  const handleRemoveItem = (productId: string) => {
     setCart(prevCart => prevCart.filter(item => item.id !== productId));
   };
 

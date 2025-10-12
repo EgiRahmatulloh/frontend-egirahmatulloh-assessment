@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Header from './components/Header';
 import FilterSidebar from './components/FilterSidebar';
@@ -12,7 +12,7 @@ import Login from './components/Login';
 import Register from './components/Register';
 import OrderHistory from './components/OrderHistory';
 import AdminDashboard from './components/AdminDashboard';
-import { initialProducts, filterOptions, addresses, deliveryOptions } from './components/product';
+import { filterOptions, addresses, deliveryOptions } from './components/product';
 
 import type { Product, CartItem, User } from './types';
 
@@ -24,13 +24,30 @@ interface FilterState {
 }
 
 const App: React.FC = () => {
-  const [products] = useState<Product[]>(initialProducts);
+  const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [cart, setCart] = useState<CartItem[]>(() => initialProducts.slice(0,3).map((p, i) => ({...p, quantity: i === 1 ? 2 : 1})));
+  const [cart, setCart] = useState<CartItem[]>([]);
   type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/api/products');
+        if (!response.ok) {
+          throw new Error('Gagal mengambil data produk dari server');
+        }
+        const data: Product[] = await response.json();
+        setProducts(data);
+      } catch (error) {
+        console.error("Gagal mengambil data produk:", error);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(addresses.find(a => a.isDefault)?.id);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(deliveryOptions[0].id);

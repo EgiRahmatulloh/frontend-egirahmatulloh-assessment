@@ -14,13 +14,30 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onSwitchToRegister, onBac
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const foundUser = users.find(u => u.email === email && u.password === password);
-    if (foundUser) {
-      onLoginSuccess(foundUser);
-    } else {
-      alert('Email atau password salah!');
+    try {
+      const response = await fetch('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // Simpan token di localStorage
+        localStorage.setItem('token', data.token);
+        // Teruskan data pengguna ke parent component
+        onLoginSuccess(data.user);
+      } else {
+        alert(data.message || 'Login gagal. Periksa kembali email dan password Anda.');
+      }
+    } catch (error) {
+      console.error('Error during login:', error);
+      alert('Terjadi kesalahan saat mencoba login.');
     }
   };
 

@@ -141,7 +141,7 @@ const Register: React.FC<RegisterProps> = ({ onRegisterSuccess, onSwitchToLogin,
                 className="w-full pl-10 pr-10 p-3 border border-gray-300 bg-gray-50 text-brand-text rounded-lg focus:ring-1 focus:ring-indigo-400 focus:outline-none placeholder-gray-400"
                 placeholder="Konfirmasi Password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target..value)}
+                onChange={(e) => setConfirmPassword(e.target.value)}
               />
               <button
                 type="button"

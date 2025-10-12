@@ -1,5 +1,6 @@
 import React from 'react';
 import { Filter, X } from 'lucide-react';
+import type { FilterOptions } from '../types';
 
 interface PriceRange {
   min: number | null;
@@ -11,22 +12,6 @@ interface Filters {
   brands: string[];
   price: PriceRange;
   ratings: number[];
-}
-
-interface FilterOptionItem {
-  name: string;
-  count: number;
-}
-
-interface RatingOption {
-  stars: number;
-  count: number;
-}
-
-interface FilterOptions {
-  categories: FilterOptionItem[];
-  brands: FilterOptionItem[];
-  ratings: RatingOption[];
 }
 
 interface FilterSidebarProps {

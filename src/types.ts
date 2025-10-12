@@ -1,3 +1,4 @@
+
 // Tipe data yang sesuai dengan respons dari API backend
 
 export interface Category {
@@ -55,4 +56,11 @@ export interface FilterOptions {
   categories: FilterOption[];
   brands: FilterOption[];
   ratings: RatingFilterOption[];
+}
+
+// Tipe untuk User
+export interface User {
+  id: string;
+  name: string;
+  email: string;
 }

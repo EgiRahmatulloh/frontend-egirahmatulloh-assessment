@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import Header from './components/Header';
 import FilterSidebar from './components/FilterSidebar';
@@ -8,42 +8,11 @@ import Cart from './components/Cart';
 import Checkout from './components/Checkout';
 import Payment from './components/Payment';
 import Confirmation from './components/Confirmation';
-import { filterOptions, addresses, deliveryOptions } from './components/product';
+import Login from './components/Login';
+import Register from './components/Register';
+import { initialProducts, filterOptions, addresses, deliveryOptions } from './components/product';
 
-import type { Product, CartItem, BackendProduct } from './types';
-
-// Fungsi untuk mengubah data backend menjadi data frontend
-const transformBackendProduct = (backendProducts: BackendProduct[]): Product[] => {
-  const products: Product[] = [];
-  backendProducts.forEach(bp => {
-    bp.variants.forEach(variant => {
-      // Ambil brand dari JSON attributes
-      let brand = 'Unknown';
-      try {
-        const attributes = JSON.parse(variant.attributes);
-        if (attributes.brand) {
-          brand = attributes.brand;
-        }
-      } catch (e) {
-        console.error("Gagal parse atribut varian:", e);
-      }
-
-      products.push({
-        id: variant.id, // Gunakan ID varian sebagai ID unik produk di frontend
-        name: bp.name,
-        price: variant.price,
-        image: variant.image || '',
-        rating: 4.5, // Placeholder, karena data review belum ada
-        reviewCount: 10, // Placeholder
-        category: bp.category.name,
-        brand: brand,
-        description: bp.description,
-      });
-    });
-  });
-  return products;
-};
-
+import type { Product, CartItem } from './types';
 
 interface FilterState {
   categories: string[];
@@ -53,12 +22,13 @@ interface FilterState {
 }
 
 const App: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products] = useState<Product[]>(initialProducts);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [cart, setCart] = useState<CartItem[]>([]);
-  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation';
+  const [cart, setCart] = useState<CartItem[]>(() => initialProducts.slice(0,3).map((p, i) => ({...p, quantity: i === 1 ? 2 : 1})));
+  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(addresses.find(a => a.isDefault)?.id);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(deliveryOptions[0].id);
@@ -71,25 +41,6 @@ const App: React.FC = () => {
     ratings: [],
   });
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await fetch('http://localhost:3000/api/products');
-        if (!response.ok) {
-          throw new Error('Gagal mengambil data dari server');
-        }
-        const data: BackendProduct[] = await response.json();
-        const transformed = transformBackendProduct(data);
-        setProducts(transformed);
-      } catch (error) {
-        console.error("Error fetching products:", error);
-        // Di sini Anda bisa menampilkan pesan error kepada pengguna
-      }
-    };
-
-    fetchProducts();
-  }, []);
 
   const filteredProducts = useMemo(() => {
     return products.filter(product => {
@@ -166,11 +117,41 @@ const App: React.FC = () => {
     setView('confirmation');
     window.scrollTo(0, 0);
   };
+  
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+    setView('list'); 
+  };
+  
+  const handleRegisterSuccess = () => {
+    setIsAuthenticated(true);
+    setView('list');
+  };
+  
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setView('list');
+  };
+
+  const handleAuthClick = () => {
+    if (isAuthenticated) {
+        handleLogout();
+    } else {
+        setView('login');
+    }
+  }
+  
+  const handleSwitchToRegister = () => setView('register');
+  const handleSwitchToLogin = () => setView('login');
 
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const renderContent = () => {
     switch (view) {
+      case 'login':
+        return <Login onLoginSuccess={handleLoginSuccess} onSwitchToRegister={handleSwitchToRegister} onBackToHome={handleBackToList} />;
+      case 'register':
+        return <Register onRegisterSuccess={handleRegisterSuccess} onSwitchToLogin={handleSwitchToLogin} onBackToHome={handleBackToList} />;
       case 'detail':
         return selectedProduct ? <ProductDetail product={selectedProduct} onBack={handleBackToList} onAddToCart={handleAddToCart} /> : null;
       case 'cart':
@@ -225,17 +206,27 @@ const App: React.FC = () => {
     }
   };
 
+  const noScrollViews = ['login', 'register', 'confirmation'];
+  const isNoScrollView = noScrollViews.includes(view);
+
   return (
-    <div className="bg-gray-50 font-sans text-brand-text min-h-screen">
-      <main className="w-full min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
+    <div className={`bg-gray-50 font-sans text-brand-text ${isNoScrollView ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
+      <main className={`w-full bg-gradient-to-br from-gray-100 to-gray-200 relative ${isNoScrollView ? 'h-full' : 'min-h-screen overflow-hidden'}`}>
         <div className="absolute w-[400px] h-[400px] lg:w-[600px] lg:h-[600px] bg-blue-200 rounded-full -top-48 -left-48 filter blur-3xl z-0 opacity-40"></div>
         <div className="absolute w-[350px] h-[350px] lg:w-[500px] lg:h-[500px] bg-indigo-200 rounded-full -bottom-24 -right-24 filter blur-3xl z-0 opacity-20"></div>
         
-        <div className="relative z-10 flex flex-col h-screen">
-          <Navbar cartItemCount={view === 'confirmation' ? 0 : cartItemCount} onShowCart={handleShowCart} />
-          <div className="flex-1 overflow-y-auto">
-            {!['checkout', 'payment', 'confirmation'].includes(view) && <Header />}
-            <div className="flex flex-col lg:flex-row gap-5 px-4 sm:px-6 lg:px-10 pb-10">
+        <div className={`relative z-10 flex flex-col ${isNoScrollView ? 'h-full' : 'h-screen'}`}>
+          {!['login', 'register'].includes(view) && (
+            <Navbar 
+              cartItemCount={view === 'confirmation' ? 0 : cartItemCount} 
+              onShowCart={handleShowCart}
+              isAuthenticated={isAuthenticated}
+              onAuthClick={handleAuthClick}
+            />
+          )}
+          <div className={`flex-1 ${noScrollViews.includes(view) ? 'overflow-y-hidden' : 'overflow-y-auto'}`}>
+            {!['checkout', 'payment', 'confirmation', 'login', 'register'].includes(view) && <Header />}
+            <div className={`flex flex-col lg:flex-row gap-5 ${!['login', 'register'].includes(view) ? 'px-4 sm:px-6 lg:px-10 pb-10' : ''} ${isNoScrollView ? 'h-full' : ''}`}>
               {renderContent()}
             </div>
           </div>

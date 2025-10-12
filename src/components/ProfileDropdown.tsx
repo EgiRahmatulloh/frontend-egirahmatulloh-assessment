@@ -1,14 +1,14 @@
-
-
 import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, ShoppingBag } from 'lucide-react';
+import type { User as UserType } from '../types';
 
 interface ProfileDropdownProps {
   onLogout: () => void;
   onShowOrders: () => void;
+  currentUser: UserType;
 }
 
-const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrders }) => {
+const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrders, currentUser }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -35,24 +35,31 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrder
       </div>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl z-20 animate-fade-in-down">
+        <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-20 animate-fade-in-down">
+          <div className="px-4 py-3 border-b border-gray-200">
+            <p className="text-sm font-semibold text-brand-text truncate">{currentUser.name}</p>
+            <p className="text-xs text-brand-subtext truncate">{currentUser.email}</p>
+          </div>
           <div className="py-1">
             <button
               className="w-full text-left flex items-center px-4 py-2 text-sm text-brand-text hover:bg-gray-100"
             >
               <User className="w-4 h-4 mr-3" />
-              Profile
+              Profil
             </button>
-            <button
-              onClick={() => {
-                onShowOrders();
-                setIsOpen(false);
-              }}
-              className="w-full text-left flex items-center px-4 py-2 text-sm text-brand-text hover:bg-gray-100"
-            >
-              <ShoppingBag className="w-4 h-4 mr-3" />
-              Orders
-            </button>
+            {currentUser.role === 'customer' && (
+              <button
+                onClick={() => {
+                  onShowOrders();
+                  setIsOpen(false);
+                }}
+                className="w-full text-left flex items-center px-4 py-2 text-sm text-brand-text hover:bg-gray-100"
+              >
+                <ShoppingBag className="w-4 h-4 mr-3" />
+                Pesanan Saya
+              </button>
+            )}
+            <div className="border-t border-gray-100 my-1"></div>
             <button
               onClick={() => {
                 onLogout();

@@ -11,9 +11,10 @@ import Confirmation from './components/Confirmation';
 import Login from './components/Login';
 import Register from './components/Register';
 import OrderHistory from './components/OrderHistory';
+import AdminDashboard from './components/AdminDashboard';
 import { initialProducts, filterOptions, addresses, deliveryOptions } from './components/product';
 
-import type { Product, CartItem } from './types';
+import type { Product, CartItem, User } from './types';
 
 interface FilterState {
   categories: string[];
@@ -26,10 +27,10 @@ const App: React.FC = () => {
   const [products] = useState<Product[]>(initialProducts);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>(() => initialProducts.slice(0,3).map((p, i) => ({...p, quantity: i === 1 ? 2 : 1})));
-  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory';
+  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(addresses.find(a => a.isDefault)?.id);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(deliveryOptions[0].id);
@@ -123,23 +124,25 @@ const App: React.FC = () => {
     window.scrollTo(0, 0);
   };
   
-  const handleLoginSuccess = () => {
-    setIsAuthenticated(true);
-    setView('list'); 
+  const handleLoginSuccess = (user: User) => {
+    setCurrentUser(user);
+    setView(user.role === 'admin' ? 'admin' : 'list'); 
   };
   
   const handleRegisterSuccess = () => {
-    setIsAuthenticated(true);
+    // For simplicity, auto-login the new user as a customer
+    const newUser: User = { id: 'newUser', name: 'User Baru', email: 'new@example.com', password: '', role: 'customer' };
+    setCurrentUser(newUser);
     setView('list');
   };
   
   const handleLogout = () => {
-    setIsAuthenticated(false);
+    setCurrentUser(null);
     setView('list');
   };
 
   const handleAuthClick = () => {
-    if (isAuthenticated) {
+    if (currentUser) {
         handleLogout();
     } else {
         setView('login');
@@ -153,6 +156,8 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     switch (view) {
+      case 'admin':
+        return <AdminDashboard onLogout={handleLogout} />;
       case 'login':
         return <Login onLoginSuccess={handleLoginSuccess} onSwitchToRegister={handleSwitchToRegister} onBackToHome={handleBackToList} />;
       case 'register':
@@ -216,6 +221,14 @@ const App: React.FC = () => {
 
   const noScrollViews = ['login', 'register', 'confirmation'];
   const isNoScrollView = noScrollViews.includes(view);
+  
+  if (view === 'admin') {
+    return (
+      <div className="h-screen bg-gray-50 font-sans text-brand-text">
+        {renderContent()}
+      </div>
+    );
+  }
 
   return (
     <div className={`bg-gray-50 font-sans text-brand-text ${isNoScrollView ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
@@ -228,7 +241,7 @@ const App: React.FC = () => {
             <Navbar 
               cartItemCount={view === 'confirmation' ? 0 : cartItemCount} 
               onShowCart={handleShowCart}
-              isAuthenticated={isAuthenticated}
+              currentUser={currentUser}
               onAuthClick={handleAuthClick}
               onShowOrders={handleShowOrderHistory}
             />

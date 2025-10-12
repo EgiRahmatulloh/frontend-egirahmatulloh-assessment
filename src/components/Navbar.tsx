@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Search, User, ShoppingCart, Menu, X } from 'lucide-react';
 import ProfileDropdown from './ProfileDropdown';
+import type { User as UserType } from '../types';
 
 interface NavbarProps {
   cartItemCount: number;
   onShowCart: () => void;
-  isAuthenticated: boolean;
+  currentUser: UserType | null;
   onAuthClick: () => void;
   onShowOrders: () => void;
 }
@@ -31,7 +32,7 @@ const NavIconButton: React.FC<{ children: React.ReactNode; badge?: number, onCli
 );
 
 
-const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, isAuthenticated, onAuthClick, onShowOrders }) => {
+const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser, onAuthClick, onShowOrders }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navLinks = ['Beranda', 'Tentang Kami', 'Kontak'];
 
@@ -39,7 +40,7 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, isAuthentica
     <nav className="bg-white px-4 sm:px-10 py-3 flex justify-between items-center shadow-md relative z-20">
       <div className="text-2xl font-bold text-indigo-600 flex items-center gap-2">
         <ShoppingBag className="w-6 h-6" />
-        <span>ShopKu</span>
+        <span>{currentUser?.role === 'admin' ? 'ShopKu Admin' : 'ShopKu'}</span>
       </div>
       <div className="hidden lg:flex gap-6 items-center">
         {navLinks.map((link, index) => (
@@ -53,17 +54,19 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, isAuthentica
             <NavIconButton>
                 <Search className="w-5 h-5 text-brand-subtext" />
             </NavIconButton>
-            {isAuthenticated ? (
-              <ProfileDropdown onLogout={onAuthClick} onShowOrders={onShowOrders} />
+            {currentUser ? (
+              <ProfileDropdown currentUser={currentUser} onLogout={onAuthClick} onShowOrders={onShowOrders} />
             ) : (
               <NavIconButton onClick={onAuthClick} aria-label="Login">
                 <User className="w-5 h-5 text-brand-subtext" />
               </NavIconButton>
             )}
         </div>
-        <NavIconButton badge={cartItemCount > 0 ? cartItemCount : undefined} onClick={onShowCart}>
-            <ShoppingCart className="w-5 h-5 text-brand-subtext" />
-        </NavIconButton>
+        {currentUser?.role !== 'admin' && (
+          <NavIconButton badge={cartItemCount > 0 ? cartItemCount : undefined} onClick={onShowCart}>
+              <ShoppingCart className="w-5 h-5 text-brand-subtext" />
+          </NavIconButton>
+        )}
         <div className="lg:hidden">
             <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-brand-text p-1">
                 {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -84,8 +87,8 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, isAuthentica
                        <NavIconButton>
                           <Search className="w-5 h-5 text-brand-subtext" />
                       </NavIconButton>
-                      {isAuthenticated ? (
-                        <ProfileDropdown onLogout={() => { onAuthClick(); setIsMenuOpen(false); }} onShowOrders={() => { onShowOrders(); setIsMenuOpen(false); }} />
+                      {currentUser ? (
+                        <ProfileDropdown currentUser={currentUser} onLogout={() => { onAuthClick(); setIsMenuOpen(false); }} onShowOrders={() => { onShowOrders(); setIsMenuOpen(false); }} />
                       ) : (
                         <NavIconButton onClick={() => { onAuthClick(); setIsMenuOpen(false); }} aria-label="Login">
                           <User className="w-5 h-5 text-brand-subtext" />

@@ -1,6 +1,6 @@
 import { CreditCard, Landmark, Smartphone } from 'lucide-react';
 import React from 'react';
-import type { Product, FilterOptions, Order } from '../types';
+import type { Product, FilterOptions, Order, User } from '../types';
 
 export const initialProducts: Product[] = [
   {
@@ -106,10 +106,22 @@ export const paymentMethods = [
     { id: 'pay3', name: 'E-Wallet', desc: 'GoPay, OVO, DANA, ShopeePay', icon: React.createElement(Smartphone, { className: "w-6 h-6 text-indigo-600" }), disabled: true },
 ];
 
-export const dummyUser = {
-  email: 'user@example.com',
-  password: 'password123',
-};
+export const users: User[] = [
+  {
+    id: 'user1',
+    name: 'Budi Santoso',
+    email: 'user@example.com',
+    password: 'password123',
+    role: 'customer',
+  },
+  {
+    id: 'admin1',
+    name: 'Admin ShopKu',
+    email: 'admin@example.com',
+    password: 'password123',
+    role: 'admin',
+  },
+];
 
 export const initialOrders: Order[] = [
   {

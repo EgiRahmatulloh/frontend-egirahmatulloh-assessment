@@ -10,6 +10,7 @@ import Payment from './components/Payment';
 import Confirmation from './components/Confirmation';
 import Login from './components/Login';
 import Register from './components/Register';
+import OrderHistory from './components/OrderHistory';
 import { initialProducts, filterOptions, addresses, deliveryOptions } from './components/product';
 
 import type { Product, CartItem } from './types';
@@ -25,7 +26,7 @@ const App: React.FC = () => {
   const [products] = useState<Product[]>(initialProducts);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>(() => initialProducts.slice(0,3).map((p, i) => ({...p, quantity: i === 1 ? 2 : 1})));
-  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register';
+  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -96,6 +97,10 @@ const App: React.FC = () => {
 
   const handleShowCart = () => {
     setView('cart');
+  };
+  
+  const handleShowOrderHistory = () => {
+    setView('orderHistory');
   };
 
   const handleGoToCheckout = () => {
@@ -181,9 +186,12 @@ const App: React.FC = () => {
         return <Confirmation 
                   orderId={orderId}
                   onBackToHome={handleBackToHome}
+                  onShowOrderHistory={handleShowOrderHistory}
                   selectedAddressId={selectedAddressId}
                   selectedPaymentId={selectedPaymentId}
                 />
+      case 'orderHistory':
+        return <OrderHistory />;
       case 'list':
       default:
         return (
@@ -222,10 +230,11 @@ const App: React.FC = () => {
               onShowCart={handleShowCart}
               isAuthenticated={isAuthenticated}
               onAuthClick={handleAuthClick}
+              onShowOrders={handleShowOrderHistory}
             />
           )}
           <div className={`flex-1 ${noScrollViews.includes(view) ? 'overflow-y-hidden' : 'overflow-y-auto'}`}>
-            {!['checkout', 'payment', 'confirmation', 'login', 'register'].includes(view) && <Header />}
+            {!['checkout', 'payment', 'confirmation', 'login', 'register', 'orderHistory'].includes(view) && <Header />}
             <div className={`flex flex-col lg:flex-row gap-5 ${!['login', 'register'].includes(view) ? 'px-4 sm:px-6 lg:px-10 pb-10' : ''} ${isNoScrollView ? 'h-full' : ''}`}>
               {renderContent()}
             </div>

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Search, User, ShoppingCart, Menu, X, LogOut } from 'lucide-react';
+import { ShoppingBag, Search, User, ShoppingCart, Menu, X } from 'lucide-react';
+import ProfileDropdown from './ProfileDropdown';
 
 interface NavbarProps {
   cartItemCount: number;
   onShowCart: () => void;
   isAuthenticated: boolean;
   onAuthClick: () => void;
+  onShowOrders: () => void;
 }
 
 const NavItem: React.FC<{ children: React.ReactNode; active?: boolean }> = ({ children, active }) => (
@@ -29,7 +31,7 @@ const NavIconButton: React.FC<{ children: React.ReactNode; badge?: number, onCli
 );
 
 
-const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, isAuthenticated, onAuthClick }) => {
+const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, isAuthenticated, onAuthClick, onShowOrders }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navLinks = ['Beranda', 'Tentang Kami', 'Kontak'];
 
@@ -51,9 +53,13 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, isAuthentica
             <NavIconButton>
                 <Search className="w-5 h-5 text-brand-subtext" />
             </NavIconButton>
-            <NavIconButton onClick={onAuthClick} aria-label={isAuthenticated ? "Logout" : "Login"}>
-              {isAuthenticated ? <LogOut className="w-5 h-5 text-brand-subtext" /> : <User className="w-5 h-5 text-brand-subtext" />}
-            </NavIconButton>
+            {isAuthenticated ? (
+              <ProfileDropdown onLogout={onAuthClick} onShowOrders={onShowOrders} />
+            ) : (
+              <NavIconButton onClick={onAuthClick} aria-label="Login">
+                <User className="w-5 h-5 text-brand-subtext" />
+              </NavIconButton>
+            )}
         </div>
         <NavIconButton badge={cartItemCount > 0 ? cartItemCount : undefined} onClick={onShowCart}>
             <ShoppingCart className="w-5 h-5 text-brand-subtext" />
@@ -78,9 +84,13 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, isAuthentica
                        <NavIconButton>
                           <Search className="w-5 h-5 text-brand-subtext" />
                       </NavIconButton>
-                      <NavIconButton onClick={() => { onAuthClick(); setIsMenuOpen(false); }} aria-label={isAuthenticated ? "Logout" : "Login"}>
-                        {isAuthenticated ? <LogOut className="w-5 h-5 text-brand-subtext" /> : <User className="w-5 h-5 text-brand-subtext" />}
-                      </NavIconButton>
+                      {isAuthenticated ? (
+                        <ProfileDropdown onLogout={() => { onAuthClick(); setIsMenuOpen(false); }} onShowOrders={() => { onShowOrders(); setIsMenuOpen(false); }} />
+                      ) : (
+                        <NavIconButton onClick={() => { onAuthClick(); setIsMenuOpen(false); }} aria-label="Login">
+                          <User className="w-5 h-5 text-brand-subtext" />
+                        </NavIconButton>
+                      )}
                    </div>
               </div>
           </div>

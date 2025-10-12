@@ -7,6 +7,7 @@ import ProductDetail from './components/ProductDetail';
 import Cart from './components/Cart';
 import Checkout from './components/Checkout';
 import Payment from './components/Payment';
+import Confirmation from './components/Confirmation';
 import { initialProducts, filterOptions, addresses, deliveryOptions } from './components/product';
 
 import type { Product, CartItem } from './types';
@@ -22,8 +23,9 @@ const App: React.FC = () => {
   const [products] = useState<Product[]>(initialProducts);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>(() => initialProducts.slice(0,3).map((p, i) => ({...p, quantity: i === 1 ? 2 : 1})));
-  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment';
+  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation';
   const [view, setView] = useState<View>('list');
+  const [orderId, setOrderId] = useState<string | null>(null);
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(addresses.find(a => a.isDefault)?.id);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(deliveryOptions[0].id);
@@ -71,6 +73,11 @@ const App: React.FC = () => {
     setView('list');
   };
 
+  const handleBackToHome = () => {
+    setSelectedProduct(null);
+    setView('list');
+  };
+
   const handleAddToCart = (productToAdd: Product) => {
     setCart(prevCart => {
       const existingProduct = prevCart.find(item => item.id === productToAdd.id);
@@ -100,6 +107,14 @@ const App: React.FC = () => {
     setView('checkout');
   }
 
+  const handlePaymentSuccess = () => {
+    const newOrderId = `SHP-${Date.now()}`;
+    setOrderId(newOrderId);
+    setCart([]);
+    setView('confirmation');
+    window.scrollTo(0, 0);
+  };
+
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const renderContent = () => {
@@ -124,8 +139,16 @@ const App: React.FC = () => {
         return <Payment 
                   cartItems={cart} 
                   onBackToCheckout={handleBackToCheckout}
+                  onPaymentSuccess={handlePaymentSuccess}
                   selectedAddressId={selectedAddressId}
                   selectedDeliveryId={selectedDeliveryId}
+                  selectedPaymentId={selectedPaymentId}
+                />
+      case 'confirmation':
+        return <Confirmation 
+                  orderId={orderId}
+                  onBackToHome={handleBackToHome}
+                  selectedAddressId={selectedAddressId}
                   selectedPaymentId={selectedPaymentId}
                 />
       case 'list':
@@ -157,9 +180,9 @@ const App: React.FC = () => {
         <div className="absolute w-[350px] h-[350px] lg:w-[500px] lg:h-[500px] bg-indigo-200 rounded-full -bottom-24 -right-24 filter blur-3xl z-0 opacity-20"></div>
         
         <div className="relative z-10 flex flex-col h-screen">
-          <Navbar cartItemCount={cartItemCount} onShowCart={handleShowCart} />
+          <Navbar cartItemCount={view === 'confirmation' ? 0 : cartItemCount} onShowCart={handleShowCart} />
           <div className="flex-1 overflow-y-auto">
-            {!['checkout', 'payment'].includes(view) && <Header />}
+            {!['checkout', 'payment', 'confirmation'].includes(view) && <Header />}
             <div className="flex flex-col lg:flex-row gap-5 px-4 sm:px-6 lg:px-10 pb-10">
               {renderContent()}
             </div>

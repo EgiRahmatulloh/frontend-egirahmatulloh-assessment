@@ -1,20 +1,22 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Lock, CreditCard, ShieldCheck, User, Calendar, KeyRound } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
-import { addresses, deliveryOptions, paymentMethods } from '../components/product';
+import { addresses, deliveryOptions, paymentMethods } from './product';
 
 import type { CartItem } from '../types';
 
 interface PaymentProps {
     cartItems: CartItem[];
     onBackToCheckout: () => void;
+    onPaymentSuccess: () => void;
     selectedAddressId: string | undefined;
     selectedDeliveryId: string;
     selectedPaymentId: string;
 }
 
-const Payment: React.FC<PaymentProps> = ({ cartItems, onBackToCheckout, selectedAddressId, selectedDeliveryId, selectedPaymentId }) => {
-    
+const Payment: React.FC<PaymentProps> = ({ cartItems, onBackToCheckout, onPaymentSuccess, selectedAddressId, selectedDeliveryId, selectedPaymentId }) => {
+    const [isProcessing, setIsProcessing] = useState(false);
+
     const formatCurrency = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 
     const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0), [cartItems]);
@@ -25,6 +27,14 @@ const Payment: React.FC<PaymentProps> = ({ cartItems, onBackToCheckout, selected
     const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [selectedAddressId]);
     const selectedDelivery = useMemo(() => deliveryOptions.find(d => d.id === selectedDeliveryId), [selectedDeliveryId]);
     const selectedPayment = useMemo(() => paymentMethods.find(p => p.id === selectedPaymentId), [selectedPaymentId]);
+
+    const handlePayNow = () => {
+        setIsProcessing(true);
+        setTimeout(() => {
+            onPaymentSuccess();
+            setIsProcessing(false);
+        }, 2000); // Simulate network request
+    };
 
     const InputField = ({ icon, placeholder }: { icon: React.ReactNode, placeholder: string }) => (
         <div className="relative">
@@ -111,8 +121,24 @@ const Payment: React.FC<PaymentProps> = ({ cartItems, onBackToCheckout, selected
                         <div className="flex justify-between items-center font-bold text-lg mb-4">
                             <span className="text-brand-text">Total</span><span className="text-2xl text-indigo-600">{formatCurrency(total)}</span>
                         </div>
-                        <button className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center gap-2">
-                            <Lock className="w-5 h-5"/>Bayar Sekarang
+                        <button 
+                            onClick={handlePayNow}
+                            disabled={isProcessing}
+                            className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center gap-2 disabled:bg-indigo-400 disabled:cursor-not-allowed"
+                        >
+                             {isProcessing ? (
+                                <>
+                                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Memproses...
+                                </>
+                            ) : (
+                                <>
+                                    <Lock className="w-5 h-5"/>Bayar Sekarang
+                                </>
+                            )}
                         </button>
                         <button onClick={onBackToCheckout} className="w-full flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-indigo-600 transition-colors mt-4">
                             <ArrowLeft className="w-4 h-4" />Kembali ke Informasi

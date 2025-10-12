@@ -47,3 +47,11 @@ export interface Order {
   trackingNumber?: string;
   trackingHistory?: TrackingEvent[];
 }
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  role: 'customer' | 'admin';
+}

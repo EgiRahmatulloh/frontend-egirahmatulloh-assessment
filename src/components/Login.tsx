@@ -1,9 +1,10 @@
 import React from 'react';
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import { dummyUser } from '../components/product';
+import { users } from '../components/product';
+import type { User } from '../types';
 
 interface LoginProps {
-  onLoginSuccess: () => void;
+  onLoginSuccess: (user: User) => void;
   onSwitchToRegister: () => void;
   onBackToHome: () => void;
 }
@@ -15,8 +16,9 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onSwitchToRegister, onBac
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === dummyUser.email && password === dummyUser.password) {
-      onLoginSuccess();
+    const foundUser = users.find(u => u.email === email && u.password === password);
+    if (foundUser) {
+      onLoginSuccess(foundUser);
     } else {
       alert('Email atau password salah!');
     }

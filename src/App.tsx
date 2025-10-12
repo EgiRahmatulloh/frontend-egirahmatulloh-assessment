@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Header from './components/Header';
 import FilterSidebar from './components/FilterSidebar';
@@ -8,9 +8,42 @@ import Cart from './components/Cart';
 import Checkout from './components/Checkout';
 import Payment from './components/Payment';
 import Confirmation from './components/Confirmation';
-import { initialProducts, filterOptions, addresses, deliveryOptions } from './components/product';
+import { filterOptions, addresses, deliveryOptions } from './components/product';
 
-import type { Product, CartItem } from './types';
+import type { Product, CartItem, BackendProduct } from './types';
+
+// Fungsi untuk mengubah data backend menjadi data frontend
+const transformBackendProduct = (backendProducts: BackendProduct[]): Product[] => {
+  const products: Product[] = [];
+  backendProducts.forEach(bp => {
+    bp.variants.forEach(variant => {
+      // Ambil brand dari JSON attributes
+      let brand = 'Unknown';
+      try {
+        const attributes = JSON.parse(variant.attributes);
+        if (attributes.brand) {
+          brand = attributes.brand;
+        }
+      } catch (e) {
+        console.error("Gagal parse atribut varian:", e);
+      }
+
+      products.push({
+        id: variant.id, // Gunakan ID varian sebagai ID unik produk di frontend
+        name: bp.name,
+        price: variant.price,
+        image: variant.image || '',
+        rating: 4.5, // Placeholder, karena data review belum ada
+        reviewCount: 10, // Placeholder
+        category: bp.category.name,
+        brand: brand,
+        description: bp.description,
+      });
+    });
+  });
+  return products;
+};
+
 
 interface FilterState {
   categories: string[];
@@ -20,9 +53,9 @@ interface FilterState {
 }
 
 const App: React.FC = () => {
-  const [products] = useState<Product[]>(initialProducts);
+  const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [cart, setCart] = useState<CartItem[]>(() => initialProducts.slice(0,3).map((p, i) => ({...p, quantity: i === 1 ? 2 : 1})));
+  const [cart, setCart] = useState<CartItem[]>([]);
   type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
@@ -38,6 +71,25 @@ const App: React.FC = () => {
     ratings: [],
   });
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/api/products');
+        if (!response.ok) {
+          throw new Error('Gagal mengambil data dari server');
+        }
+        const data: BackendProduct[] = await response.json();
+        const transformed = transformBackendProduct(data);
+        setProducts(transformed);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+        // Di sini Anda bisa menampilkan pesan error kepada pengguna
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   const filteredProducts = useMemo(() => {
     return products.filter(product => {

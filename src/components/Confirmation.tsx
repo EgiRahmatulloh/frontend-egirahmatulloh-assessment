@@ -1,15 +1,16 @@
 import React, { useMemo } from 'react';
-import { CheckCircle2, ShoppingBag } from 'lucide-react';
+import { CheckCircle2, ShoppingBag, History } from 'lucide-react';
 import { addresses, paymentMethods } from './product';
 
 interface ConfirmationProps {
   orderId: string | null;
   onBackToHome: () => void;
+  onShowOrderHistory: () => void;
   selectedAddressId: string | undefined;
   selectedPaymentId: string;
 }
 
-const Confirmation: React.FC<ConfirmationProps> = ({ orderId, onBackToHome, selectedAddressId, selectedPaymentId }) => {
+const Confirmation: React.FC<ConfirmationProps> = ({ orderId, onBackToHome, onShowOrderHistory, selectedAddressId, selectedPaymentId }) => {
   
   const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [selectedAddressId]);
   const selectedPayment = useMemo(() => paymentMethods.find(p => p.id === selectedPaymentId), [selectedPaymentId]);
@@ -66,7 +67,11 @@ const Confirmation: React.FC<ConfirmationProps> = ({ orderId, onBackToHome, sele
               <ShoppingBag className="w-5 h-5" />
               <span>Lanjutkan Belanja</span>
             </button>
-            <button className="flex-1 bg-transparent border-2 border-indigo-600 text-indigo-600 font-semibold py-3 px-6 rounded-lg hover:bg-indigo-50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+            <button 
+              onClick={onShowOrderHistory}
+              className="flex-1 flex items-center justify-center gap-2 bg-transparent border-2 border-indigo-600 text-indigo-600 font-semibold py-3 px-6 rounded-lg hover:bg-indigo-50 transition-all duration-300"
+            >
+              <History className="w-5 h-5" />
               Lihat Riwayat Pesanan
             </button>
         </div>

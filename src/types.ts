@@ -1,37 +1,10 @@
-
-// Tipe data yang sesuai dengan respons dari API backend
-
-export interface Category {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-export interface ProductVariant {
-  id: string;
-  sku: string;
-  price: number;
-  stock: number;
-  attributes: string; // JSON string, e.g., '{"brand":"TechPro"}'
-  image: string | null;
-}
-
-export interface BackendProduct {
-  id: string;
-  name: string;
-  description: string;
-  category: Category;
-  variants: ProductVariant[];
-}
-
-// Tipe data yang disederhanakan untuk digunakan di UI frontend
 export interface Product {
-  id: string; // Menggunakan variant ID
+  id: string;
   name: string;
   price: number;
   image: string;
-  rating: number; // Perlu ditambahkan dari data review jika ada
-  reviewCount: number; // Perlu ditambahkan dari data review jika ada
+  rating: number;
+  reviewCount: number;
   category: string;
   brand: string;
   description: string;
@@ -41,7 +14,6 @@ export interface CartItem extends Product {
   quantity: number;
 }
 
-// Tipe untuk filter tetap sama untuk saat ini
 export interface FilterOption {
   name: string;
   count: number;
@@ -58,9 +30,20 @@ export interface FilterOptions {
   ratings: RatingFilterOption[];
 }
 
-// Tipe untuk User
-export interface User {
+export interface TrackingEvent {
+    date: string;
+    status: string;
+    location: string;
+    isCompleted: boolean;
+    isActive: boolean;
+}
+
+export interface Order {
   id: string;
-  name: string;
-  email: string;
+  date: string;
+  status: 'Diproses' | 'Dikirim' | 'Selesai' | 'Dibatalkan';
+  items: Product[];
+  total: number;
+  trackingNumber?: string;
+  trackingHistory?: TrackingEvent[];
 }

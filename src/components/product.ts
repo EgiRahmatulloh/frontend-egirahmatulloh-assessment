@@ -1,6 +1,6 @@
 import { CreditCard, Landmark, Smartphone } from 'lucide-react';
 import React from 'react';
-import type { Product, FilterOptions } from '../types';
+import type { Product, FilterOptions, Order } from '../types';
 
 export const initialProducts: Product[] = [
   {
@@ -104,4 +104,41 @@ export const paymentMethods = [
     { id: 'pay1', name: 'Kartu Kredit/Debit', desc: 'Visa, Mastercard, JCB', icon: React.createElement(CreditCard, { className: "w-6 h-6 text-indigo-600" }), disabled: false },
     { id: 'pay2', name: 'Transfer Bank', desc: 'BCA, Mandiri, BNI, BRI', icon: React.createElement(Landmark, { className: "w-6 h-6 text-indigo-600" }), disabled: true },
     { id: 'pay3', name: 'E-Wallet', desc: 'GoPay, OVO, DANA, ShopeePay', icon: React.createElement(Smartphone, { className: "w-6 h-6 text-indigo-600" }), disabled: true },
+];
+
+export const dummyUser = {
+  email: 'user@example.com',
+  password: 'password123',
+};
+
+export const initialOrders: Order[] = [
+  {
+    id: '#ORD-20231010-001',
+    date: '10 Oktober 2025, 14:30',
+    status: 'Dikirim',
+    items: [initialProducts[0], initialProducts[1], initialProducts[2]],
+    total: 19600000,
+    trackingNumber: 'JNT1234567890',
+    trackingHistory: [
+        { date: '10 Oktober 2025, 14:30', status: 'Pesanan Dibuat', location: 'Jakarta Pusat', isCompleted: true, isActive: false },
+        { date: '10 Oktober 2025, 16:45', status: 'Pesanan Diproses', location: 'Gudang ShopKu', isCompleted: true, isActive: false },
+        { date: '11 Oktober 2025, 09:00', status: 'Pesanan Dikemas', location: 'Gudang ShopKu', isCompleted: true, isActive: false },
+        { date: '11 Oktober 2025, 11:30', status: 'Sedang Dikirim', location: 'Pusat Sortir Jakarta', isCompleted: false, isActive: true },
+        { date: 'Estimasi', status: 'Pesanan Tiba', location: 'Alamat Anda', isCompleted: false, isActive: false },
+    ]
+  },
+  {
+    id: '#ORD-20231005-002',
+    date: '5 Oktober 2025, 09:15',
+    status: 'Selesai',
+    items: [initialProducts[3], initialProducts[4], initialProducts[5], initialProducts[0]],
+    total: 15650000,
+  },
+  {
+    id: '#ORD-20231001-003',
+    date: '1 Oktober 2025, 16:45',
+    status: 'Diproses',
+    items: [initialProducts[1], initialProducts[4]],
+    total: 2700000,
+  }
 ];

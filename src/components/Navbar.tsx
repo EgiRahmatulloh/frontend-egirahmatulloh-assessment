@@ -40,7 +40,7 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser,
     <nav className="bg-white px-4 sm:px-10 py-3 flex justify-between items-center shadow-md relative z-20">
       <div className="text-2xl font-bold text-indigo-600 flex items-center gap-2">
         <ShoppingBag className="w-6 h-6" />
-        <span>{currentUser?.role === 'admin' ? 'ShopKu Admin' : 'ShopKu'}</span>
+        <span>{currentUser?.role === 'ADMIN' ? 'ShopKu Admin' : 'ShopKu'}</span>
       </div>
       <div className="hidden lg:flex gap-6 items-center">
         {navLinks.map((link, index) => (
@@ -62,7 +62,7 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser,
               </NavIconButton>
             )}
         </div>
-        {currentUser?.role !== 'admin' && (
+        {currentUser?.role !== 'ADMIN' && (
           <NavIconButton badge={cartItemCount > 0 ? cartItemCount : undefined} onClick={onShowCart}>
               <ShoppingCart className="w-5 h-5 text-brand-subtext" />
           </NavIconButton>

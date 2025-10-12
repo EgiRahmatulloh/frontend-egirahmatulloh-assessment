@@ -46,7 +46,30 @@ const App: React.FC = () => {
       }
     };
 
+    const verifyUser = async () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        try {
+          const response = await fetch('http://localhost:3000/api/auth/me', {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+          if (response.ok) {
+            const user = await response.json();
+            setCurrentUser(user);
+          } else {
+            localStorage.removeItem('token');
+          }
+        } catch (error) {
+          console.error('Session verification failed:', error);
+          localStorage.removeItem('token');
+        }
+      }
+    };
+
     fetchProducts();
+    verifyUser();
   }, []);
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(addresses.find(a => a.isDefault)?.id);
@@ -143,18 +166,16 @@ const App: React.FC = () => {
   
   const handleLoginSuccess = (user: User) => {
     setCurrentUser(user);
-    setView(user.role === 'admin' ? 'admin' : 'list'); 
+    setView(user.role === 'ADMIN' ? 'admin' : 'list');
   };
   
   const handleRegisterSuccess = () => {
-    // For simplicity, auto-login the new user as a customer
-    const newUser: User = { id: 'newUser', name: 'User Baru', email: 'new@example.com', password: '', role: 'customer' };
-    setCurrentUser(newUser);
-    setView('list');
+    setView('login');
   };
   
   const handleLogout = () => {
     setCurrentUser(null);
+    localStorage.removeItem('token');
     setView('list');
   };
 

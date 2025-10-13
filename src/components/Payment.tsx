@@ -1,46 +1,52 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Lock, CreditCard, ShieldCheck, User, Calendar, KeyRound } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
-import { addresses, deliveryOptions, paymentMethods } from './product';
+import { deliveryOptions, paymentMethods } from './product';
 
-import type { CartItem } from '../types';
+import type { CartItem, Address } from '../types';
 
 interface PaymentProps {
     cartItems: CartItem[];
     onBackToCheckout: () => void;
-    onPaymentSuccess: () => void;
+    onPlaceOrder: () => Promise<void>; // Changed from onPaymentSuccess
+    addresses: Address[]; // Added addresses prop
     selectedAddressId: string | undefined;
     selectedDeliveryId: string;
     selectedPaymentId: string;
 }
 
-const Payment: React.FC<PaymentProps> = ({ cartItems, onBackToCheckout, onPaymentSuccess, selectedAddressId, selectedDeliveryId, selectedPaymentId }) => {
+const Payment: React.FC<PaymentProps> = ({ 
+    cartItems, 
+    onBackToCheckout, 
+    onPlaceOrder, 
+    addresses, 
+    selectedAddressId, 
+    selectedDeliveryId, 
+    selectedPaymentId 
+}) => {
     const [isProcessing, setIsProcessing] = useState(false);
 
     const formatCurrency = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 
     const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0), [cartItems]);
     const shippingCost = useMemo(() => deliveryOptions.find(d => d.id === selectedDeliveryId)?.price || 0, [selectedDeliveryId]);
-    const discount = 1000000; // Hardcoded discount for demo
+    const discount = 0; // Removed hardcoded discount
     const total = subtotal + shippingCost - discount;
     
-    const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [selectedAddressId]);
+    // Use the addresses prop passed from App.tsx
+    const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [selectedAddressId, addresses]);
     const selectedDelivery = useMemo(() => deliveryOptions.find(d => d.id === selectedDeliveryId), [selectedDeliveryId]);
     const selectedPayment = useMemo(() => paymentMethods.find(p => p.id === selectedPaymentId), [selectedPaymentId]);
 
-    const handlePayNow = () => {
+    const handlePayNow = async () => {
         setIsProcessing(true);
-        setTimeout(() => {
-            onPaymentSuccess();
-            setIsProcessing(false);
-        }, 2000); // Simulate network request
+        await onPlaceOrder();
+        // No need to set isProcessing(false) as the view will change on success
     };
 
     const InputField = ({ icon, placeholder }: { icon: React.ReactNode, placeholder: string }) => (
         <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                {icon}
-            </div>
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">{icon}</div>
             <input 
                 type="text" 
                 className="w-full pl-10 p-3 border border-gray-300 bg-white text-brand-text rounded-lg focus:ring-1 focus:ring-indigo-400 focus:outline-none placeholder-gray-400" 
@@ -65,7 +71,7 @@ const Payment: React.FC<PaymentProps> = ({ cartItems, onBackToCheckout, onPaymen
                             <div>
                                 <h3 className="font-semibold text-brand-text mb-2">Alamat Pengiriman</h3>
                                 {selectedAddress ? (
-                                    <p className="text-sm text-brand-subtext whitespace-pre-line">{selectedAddress.details}</p>
+                                    <p className="text-sm text-brand-subtext whitespace-pre-line">{`${selectedAddress.address}, ${selectedAddress.city}, ${selectedAddress.state} ${selectedAddress.pincode}`}</p>
                                 ) : (
                                     <p className="text-sm text-brand-subtext">Alamat tidak dipilih.</p>
                                 )}
@@ -115,7 +121,7 @@ const Payment: React.FC<PaymentProps> = ({ cartItems, onBackToCheckout, onPaymen
                         <div className="space-y-3">
                             <div className="flex justify-between text-sm"><span className="text-brand-subtext">Subtotal</span><span className="font-medium text-brand-text">{formatCurrency(subtotal)}</span></div>
                             <div className="flex justify-between text-sm"><span className="text-brand-subtext">Biaya Pengiriman</span><span className="font-medium text-brand-text">{formatCurrency(shippingCost)}</span></div>
-                            <div className="flex justify-between text-sm"><span className="text-brand-subtext">Diskon</span><span className="font-medium text-red-500">-{formatCurrency(discount)}</span></div>
+                            {discount > 0 && <div className="flex justify-between text-sm"><span className="text-brand-subtext">Diskon</span><span className="font-medium text-red-500">-{formatCurrency(discount)}</span></div>}
                         </div>
                         <div className="border-t border-gray-200 my-4"></div>
                         <div className="flex justify-between items-center font-bold text-lg mb-4">

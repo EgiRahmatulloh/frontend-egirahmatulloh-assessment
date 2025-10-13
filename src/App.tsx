@@ -13,9 +13,9 @@ import Register from './components/Register';
 import OrderHistory from './components/OrderHistory';
 import AdminDashboard from './components/AdminDashboard';
 import Profile from './components/Profile';
-import { filterOptions, addresses, deliveryOptions } from './components/product';
+import { filterOptions, deliveryOptions } from './components/product';
 
-import type { Product, CartItem, User } from './types';
+import type { Product, CartItem, User, Address } from './types';
 
 interface FilterState {
   categories: string[];
@@ -32,6 +32,7 @@ const App: React.FC = () => {
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [addresses, setAddresses] = useState<Address[]>([]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -60,6 +61,7 @@ const App: React.FC = () => {
             const user = await response.json();
             setCurrentUser(user);
             fetchCart(); // Fetch cart after user is verified
+            fetchAddresses();
           } else {
             localStorage.removeItem('token');
           }
@@ -93,8 +95,34 @@ const App: React.FC = () => {
     }
   };
 
-  const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(addresses.find(a => a.isDefault)?.id);
+  const fetchAddresses = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    try {
+      const response = await fetch('http://localhost:3000/api/addresses', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      if (response.ok) {
+        const addressData = await response.json();
+        setAddresses(addressData);
+      }
+    } catch (error) {
+      console.error('Failed to fetch addresses:', error);
+    }
+  };
+
+  const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(undefined);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(deliveryOptions[0].id);
+
+  useEffect(() => {
+    if (addresses.length > 0) {
+      const defaultAddress = addresses.find(a => a.isDefault) || addresses[0];
+      setSelectedAddressId(defaultAddress.id);
+    }
+  }, [addresses]);
   const [selectedPaymentId, setSelectedPaymentId] = useState<string>('pay1');
 
   const [filters, setFilters] = useState<FilterState>({
@@ -250,6 +278,79 @@ const App: React.FC = () => {
     setCurrentUser(updatedUser);
   };
 
+  const handleCreateAddress = async (addressData: Omit<Address, 'id' | 'userId' | 'createdAt' | 'updatedAt'>) => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    try {
+      const response = await fetch('http://localhost:3000/api/addresses', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(addressData),
+      });
+
+      if (response.ok) {
+        fetchAddresses(); // Refetch addresses to get the new one
+      } else {
+        alert('Gagal menyimpan alamat baru.');
+      }
+    } catch (error) {
+      console.error('Failed to create address:', error);
+      alert('Terjadi kesalahan saat menyimpan alamat.');
+    }
+  };
+
+  const handleUpdateAddress = async (addressId: string, addressData: Partial<Address>) => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/addresses/${addressId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(addressData),
+      });
+
+      if (response.ok) {
+        fetchAddresses(); // Refetch to update the list
+      } else {
+        alert('Gagal memperbarui alamat.');
+      }
+    } catch (error) {
+      console.error('Failed to update address:', error);
+    }
+  };
+
+  const handleDeleteAddress = async (addressId: string) => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    if (!window.confirm('Apakah Anda yakin ingin menghapus alamat ini?')) return;
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/addresses/${addressId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        fetchAddresses(); // Refetch to update the list
+      } else {
+        alert('Gagal menghapus alamat.');
+      }
+    } catch (error) {
+      console.error('Failed to delete address:', error);
+    }
+  };
+
   const handleGoToCheckout = () => {
     setView('checkout');
   };
@@ -273,6 +374,7 @@ const App: React.FC = () => {
   const handleLoginSuccess = (user: User) => {
     setCurrentUser(user);
     fetchCart(); // Fetch cart on successful login
+    fetchAddresses();
     setView(user.role === 'ADMIN' ? 'admin' : 'list');
   };
   
@@ -284,6 +386,7 @@ const App: React.FC = () => {
     setCurrentUser(null);
     localStorage.removeItem('token');
     setCart([]); // Clear cart state on logout
+    setAddresses([]); // Clear addresses state on logout
     setView('list');
   };
 
@@ -321,6 +424,8 @@ const App: React.FC = () => {
       case 'checkout':
         return <Checkout 
                   cartItems={cart} 
+                  addresses={addresses}
+                  onCreateAddress={handleCreateAddress}
                   onBackToCart={handleShowCart} 
                   onGoToPayment={handleGoToPayment}
                   selectedAddressId={selectedAddressId}
@@ -350,7 +455,15 @@ const App: React.FC = () => {
       case 'orderHistory':
         return <OrderHistory />;
       case 'profile':
-        return currentUser ? <Profile currentUser={currentUser} onProfileUpdate={handleProfileUpdate} onBack={handleBackToList} /> : null;
+        return currentUser ? <Profile 
+                          currentUser={currentUser} 
+                          onProfileUpdate={handleProfileUpdate} 
+                          onBack={handleBackToList} 
+                          addresses={addresses}
+                          onCreateAddress={handleCreateAddress}
+                          onUpdateAddress={handleUpdateAddress}
+                          onDeleteAddress={handleDeleteAddress}
+                        /> : null;
       case 'list':
       default:
         return (

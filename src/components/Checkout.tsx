@@ -1,12 +1,68 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Plus, ArrowLeft, Lock, MapPin, Truck, CreditCard, ShieldCheck } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
-import { addresses, deliveryOptions, paymentMethods } from './product';
+import { deliveryOptions, paymentMethods } from './product';
 
-import type { CartItem } from '../types';
+import type { CartItem, Address } from '../types';
+
+// Address Form Sub-component
+interface AddressFormProps {
+  onSubmit: (addressData: Omit<Address, 'id' | 'userId'>) => void;
+  onCancel: () => void;
+}
+
+const AddressForm: React.FC<AddressFormProps> = ({ onSubmit, onCancel }) => {
+  const [formState, setFormState] = useState({
+    fullName: '',
+    phone: '',
+    address: '',
+    city: '',
+    state: '',
+    country: 'Indonesia',
+    pincode: '',
+    isDefault: false,
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    setFormState(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formState);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-gray-50 p-4 rounded-lg mt-4 space-y-4 border border-gray-200">
+      <h3 className="font-semibold text-lg">Tambah Alamat Baru</h3>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input name="fullName" value={formState.fullName} onChange={handleChange} placeholder="Nama Lengkap" className="p-2 border rounded-md w-full" required />
+        <input name="phone" value={formState.phone} onChange={handleChange} placeholder="Nomor Telepon" className="p-2 border rounded-md w-full" required />
+        <input name="address" value={formState.address} onChange={handleChange} placeholder="Alamat Jalan" className="p-2 border rounded-md md:col-span-2" required />
+        <input name="city" value={formState.city} onChange={handleChange} placeholder="Kota" className="p-2 border rounded-md" required />
+        <input name="state" value={formState.state} onChange={handleChange} placeholder="Provinsi" className="p-2 border rounded-md" required />
+        <input name="pincode" value={formState.pincode} onChange={handleChange} placeholder="Kode Pos" className="p-2 border rounded-md" required />
+        <input name="country" value={formState.country} onChange={handleChange} placeholder="Negara" className="p-2 border rounded-md bg-gray-100" readOnly />
+      </div>
+       <div className="flex items-center">
+        <input type="checkbox" name="isDefault" checked={formState.isDefault} onChange={handleChange} id="isDefault" className="mr-2" />
+        <label htmlFor="isDefault">Jadikan alamat utama</label>
+      </div>
+      <div className="flex justify-end gap-4">
+        <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-200 rounded-md font-semibold">Batal</button>
+        <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-md font-semibold">Simpan</button>
+      </div>
+    </form>
+  );
+};
+
 
 interface CheckoutProps {
     cartItems: CartItem[];
+    addresses: Address[];
+    onCreateAddress: (addressData: Omit<Address, 'id' | 'userId'>) => void;
     onBackToCart: () => void;
     onGoToPayment: () => void;
     selectedAddressId: string | undefined;
@@ -19,6 +75,8 @@ interface CheckoutProps {
 
 const Checkout: React.FC<CheckoutProps> = ({ 
     cartItems, 
+    addresses,
+    onCreateAddress,
     onBackToCart, 
     onGoToPayment, 
     selectedAddressId, 
@@ -29,12 +87,19 @@ const Checkout: React.FC<CheckoutProps> = ({
     setSelectedPaymentId,
 }) => {
     
+    const [isAddingAddress, setIsAddingAddress] = useState(false);
+
     const formatCurrency = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 
     const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0), [cartItems]);
     const shippingCost = useMemo(() => deliveryOptions.find(d => d.id === selectedDeliveryId)?.price || 0, [selectedDeliveryId]);
-    const discount = 1000000; // Hardcoded discount for demo
+    const discount = 0; // Removed hardcoded discount
     const total = subtotal + shippingCost - discount;
+
+    const handleCreateAddress = (addressData: Omit<Address, 'id' | 'userId'>) => {
+        onCreateAddress(addressData);
+        setIsAddingAddress(false);
+    }
 
     return (
         <section className="flex-1 min-w-0 animate-fade-in w-full">
@@ -45,29 +110,31 @@ const Checkout: React.FC<CheckoutProps> = ({
 
             <div className="grid lg:grid-cols-3 gap-8 items-start">
                 <main className="lg:col-span-2 space-y-6">
-                    {/* Steps */}
                     <CheckoutSteps currentStep="Informasi" />
                     
-                    {/* Address Section */}
                     <div className="bg-white rounded-2xl p-6 shadow-lg">
                         <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><MapPin className="w-6 h-6"/> Alamat Pengiriman</h2>
                         <div className="space-y-4">
                             {addresses.map(address => (
                                 <div key={address.id} onClick={() => setSelectedAddressId(address.id)} className={`p-4 border rounded-lg cursor-pointer transition-all ${selectedAddressId === address.id ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 hover:bg-gray-50'}`}>
                                     <div className="flex justify-between items-center mb-2">
-                                        <h3 className="font-semibold text-brand-text">{address.name}</h3>
+                                        <h3 className="font-semibold text-brand-text">{address.fullName}</h3>
                                         {address.isDefault && <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">Utama</span>}
                                     </div>
-                                    <p className="text-sm text-brand-subtext whitespace-pre-line">{address.details}</p>
+                                    <p className="text-sm text-brand-subtext">{address.phone}</p>
+                                    <p className="text-sm text-brand-subtext whitespace-pre-line">{`${address.address}, ${address.city}, ${address.state} ${address.pincode}`}</p>
                                 </div>
                             ))}
-                            <button className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-indigo-500 text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition-colors">
-                                <Plus className="w-5 h-5" /> Tambah Alamat Baru
-                            </button>
+                            {!isAddingAddress && (
+                                <button onClick={() => setIsAddingAddress(true)} className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-indigo-500 text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition-colors">
+                                    <Plus className="w-5 h-5" /> Tambah Alamat Baru
+                                </button>
+                            )}
+                            {isAddingAddress && <AddressForm onSubmit={handleCreateAddress} onCancel={() => setIsAddingAddress(false)} />}
                         </div>
                     </div>
 
-                    {/* Delivery Section */}
+                    {/* Delivery & Payment Sections remain the same... */}
                      <div className="bg-white rounded-2xl p-6 shadow-lg">
                         <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><Truck className="w-6 h-6"/> Opsi Pengiriman</h2>
                         <div className="space-y-4">
@@ -83,8 +150,6 @@ const Checkout: React.FC<CheckoutProps> = ({
                             ))}
                         </div>
                     </div>
-
-                    {/* Payment Section */}
                     <div className="bg-white rounded-2xl p-6 shadow-lg">
                         <h2 className="text-xl font-semibold text-brand-text mb-5 flex items-center gap-2"><CreditCard className="w-6 h-6"/> Metode Pembayaran</h2>
                          <div className="space-y-4">
@@ -144,7 +209,7 @@ const Checkout: React.FC<CheckoutProps> = ({
                         <div className="space-y-3">
                             <div className="flex justify-between text-sm"><span className="text-brand-subtext">Subtotal</span><span className="font-medium text-brand-text">{formatCurrency(subtotal)}</span></div>
                             <div className="flex justify-between text-sm"><span className="text-brand-subtext">Biaya Pengiriman</span><span className="font-medium text-brand-text">{formatCurrency(shippingCost)}</span></div>
-                            <div className="flex justify-between text-sm"><span className="text-brand-subtext">Diskon</span><span className="font-medium text-red-500">-{formatCurrency(discount)}</span></div>
+                            {discount > 0 && <div className="flex justify-between text-sm"><span className="text-brand-subtext">Diskon</span><span className="font-medium text-red-500">-{formatCurrency(discount)}</span></div>}
                         </div>
                         <div className="border-t border-gray-200 my-4"></div>
                         <div className="flex justify-between items-center font-bold text-lg mb-4">

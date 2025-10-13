@@ -363,12 +363,36 @@ const App: React.FC = () => {
     setView('checkout');
   }
 
-  const handlePaymentSuccess = () => {
-    const newOrderId = `SHP-${Date.now()}`;
-    setOrderId(newOrderId);
-    setCart([]);
-    setView('confirmation');
-    window.scrollTo(0, 0);
+  const handlePlaceOrder = async () => {
+    const token = localStorage.getItem('token');
+    if (!token || !selectedAddressId || !selectedDeliveryId) {
+      alert("Informasi tidak lengkap untuk membuat pesanan.");
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:3000/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ selectedAddressId, selectedDeliveryId }),
+      });
+
+      if (response.ok) {
+        const newOrder = await response.json();
+        setCart([]); // Clear local cart
+        setOrderId(newOrder.id);
+        setView('confirmation');
+        window.scrollTo(0, 0);
+      } else {
+        alert('Gagal membuat pesanan.');
+      }
+    } catch (error) {
+      console.error('Failed to place order:', error);
+      alert('Terjadi kesalahan saat membuat pesanan.');
+    }
   };
   
   const handleLoginSuccess = (user: User) => {
@@ -439,7 +463,8 @@ const App: React.FC = () => {
         return <Payment 
                   cartItems={cart} 
                   onBackToCheckout={handleBackToCheckout}
-                  onPaymentSuccess={handlePaymentSuccess}
+                  onPlaceOrder={handlePlaceOrder}
+                  addresses={addresses}
                   selectedAddressId={selectedAddressId}
                   selectedDeliveryId={selectedDeliveryId}
                   selectedPaymentId={selectedPaymentId}

@@ -55,3 +55,16 @@ export interface User {
   password?: string; 
   role: 'USER' | 'ADMIN';
 }
+
+export interface Address {
+  id: string;
+  userId: string;
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  pincode: string;
+  isDefault: boolean;
+}

@@ -13,6 +13,7 @@ import Register from './components/Register';
 import OrderHistory from './components/OrderHistory';
 import AdminDashboard from './components/AdminDashboard';
 import Profile from './components/Profile';
+import OrderDetail from './components/OrderDetail';
 import { filterOptions, deliveryOptions } from './components/product';
 
 import type { Product, CartItem, User, Address } from './types';
@@ -28,9 +29,10 @@ const App: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
-  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin' | 'profile';
+  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin' | 'profile' | 'orderDetail';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
 
@@ -270,6 +272,11 @@ const App: React.FC = () => {
     setView('orderHistory');
   };
 
+  const handleShowOrderDetail = (order: any) => {
+    setSelectedOrder(order);
+    setView('orderDetail');
+  };
+
   const handleShowProfile = () => {
     setView('profile');
   };
@@ -474,11 +481,12 @@ const App: React.FC = () => {
                   orderId={orderId}
                   onBackToHome={handleBackToHome}
                   onShowOrderHistory={handleShowOrderHistory}
+                  addresses={addresses}
                   selectedAddressId={selectedAddressId}
                   selectedPaymentId={selectedPaymentId}
                 />
       case 'orderHistory':
-        return <OrderHistory />;
+        return <OrderHistory onShowDetail={handleShowOrderDetail} />;
       case 'profile':
         return currentUser ? <Profile 
                           currentUser={currentUser} 
@@ -489,6 +497,8 @@ const App: React.FC = () => {
                           onUpdateAddress={handleUpdateAddress}
                           onDeleteAddress={handleDeleteAddress}
                         /> : null;
+      case 'orderDetail':
+        return selectedOrder ? <OrderDetail order={selectedOrder} onBack={() => setView('orderHistory')} /> : null;
       case 'list':
       default:
         return (

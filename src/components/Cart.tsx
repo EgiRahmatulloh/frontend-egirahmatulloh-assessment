@@ -7,12 +7,13 @@ import type { CartItem } from '../types';
 
 interface CartProps {
   cartItems: CartItem[];
-  setCart: React.Dispatch<React.SetStateAction<CartItem[]>>;
+  onUpdateQuantity: (itemId: string, quantity: number) => void;
+  onRemoveItem: (itemId: string) => void;
   onBackToShopping: () => void;
   onGoToCheckout: () => void;
 }
 
-const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping, onGoToCheckout }) => {
+const Cart: React.FC<CartProps> = ({ cartItems, onUpdateQuantity, onRemoveItem, onBackToShopping, onGoToCheckout }) => {
   const [promoCode, setPromoCode] = useState('');
   const [discount, setDiscount] = useState(0);
 
@@ -24,20 +25,12 @@ const Cart: React.FC<CartProps> = ({ cartItems, setCart, onBackToShopping, onGoT
     }).format(amount);
   };
 
-  const handleQuantityChange = (productId: string, quantity: number) => {
-    if (quantity < 1) {
-      handleRemoveItem(productId);
-      return;
-    }
-    setCart(prevCart =>
-      prevCart.map(item =>
-        item.id === productId ? { ...item, quantity: quantity } : item
-      )
-    );
+  const handleQuantityChange = (itemId: string, quantity: number) => {
+    onUpdateQuantity(itemId, quantity);
   };
 
-  const handleRemoveItem = (productId: string) => {
-    setCart(prevCart => prevCart.filter(item => item.id !== productId));
+  const handleRemoveItem = (itemId: string) => {
+    onRemoveItem(itemId);
   };
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);

@@ -58,6 +58,7 @@ const App: React.FC = () => {
           if (response.ok) {
             const user = await response.json();
             setCurrentUser(user);
+            fetchCart(token); // Fetch cart after user is verified
           } else {
             localStorage.removeItem('token');
           }
@@ -65,6 +66,22 @@ const App: React.FC = () => {
           console.error('Session verification failed:', error);
           localStorage.removeItem('token');
         }
+      }
+    };
+
+    const fetchCart = async (token: string) => {
+      try {
+        const response = await fetch('http://localhost:3000/api/cart', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+        if (response.ok) {
+          const cartData = await response.json();
+          setCart(cartData);
+        }
+      } catch (error) {
+        console.error('Failed to fetch cart:', error);
       }
     };
 
@@ -123,20 +140,97 @@ const App: React.FC = () => {
     setView('list');
   };
 
-  const handleAddToCart = (productToAdd: Product) => {
-    setCart(prevCart => {
-      const existingProduct = prevCart.find(item => item.id === productToAdd.id);
-      if (existingProduct) {
-        return prevCart.map(item =>
-          item.id === productToAdd.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
+  const handleAddToCart = async (productToAdd: Product) => {
+    if (!currentUser) {
+      setView('login');
+      return;
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) return; // Should not happen if currentUser exists
+
+    try {
+      const response = await fetch('http://localhost:3000/api/cart/items', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ productId: productToAdd.id, quantity: 1 }),
+      });
+
+      if (response.ok) {
+        const updatedCart = await response.json();
+        setCart(updatedCart);
+        alert(`${productToAdd.name} berhasil ditambahkan ke keranjang!`);
+      } else {
+        alert('Gagal menambahkan produk ke keranjang.');
       }
-      return [...prevCart, { ...productToAdd, quantity: 1 }];
-    });
-    alert(`${productToAdd.name} berhasil ditambahkan ke keranjang!`);
+    } catch (error) {
+      console.error('Failed to add to cart:', error);
+      alert('Terjadi kesalahan saat menambahkan ke keranjang.');
+    }
+  };
+
+  const handleUpdateCartQuantity = async (itemId: string, quantity: number) => {
+    if (quantity <= 0) {
+      handleRemoveFromCart(itemId);
+      return;
+    }
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/cart/items/${itemId}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({ quantity }),
+        }
+      );
+      if (response.ok) {
+        const updatedCart = await response.json();
+        setCart(updatedCart);
+      } else {
+        alert('Gagal memperbarui kuantitas produk.');
+      }
+    } catch (error) {
+      console.error('Failed to update cart quantity:', error);
+    }
+  };
+
+  const handleRemoveFromCart = async (itemId: string) => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/cart/items/${itemId}`,
+        {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        }
+      );
+      if (response.ok) {
+        const updatedCart = await response.json();
+        setCart(updatedCart);
+      } else {
+        alert('Gagal menghapus produk dari keranjang.');
+      }
+    } catch (error) {
+      console.error('Failed to remove from cart:', error);
+    }
   };
 
   const handleShowCart = () => {
+    if (!currentUser) {
+      setView('login');
+      return;
+    }
     setView('cart');
   };
   
@@ -203,7 +297,13 @@ const App: React.FC = () => {
       case 'detail':
         return selectedProduct ? <ProductDetail product={selectedProduct} onBack={handleBackToList} onAddToCart={handleAddToCart} /> : null;
       case 'cart':
-        return <Cart cartItems={cart} setCart={setCart} onBackToShopping={handleBackToList} onGoToCheckout={handleGoToCheckout} />;
+        return <Cart 
+                  cartItems={cart} 
+                  onUpdateQuantity={handleUpdateCartQuantity}
+                  onRemoveItem={handleRemoveFromCart}
+                  onBackToShopping={handleBackToList} 
+                  onGoToCheckout={handleGoToCheckout} 
+                />;
       case 'checkout':
         return <Checkout 
                   cartItems={cart} 

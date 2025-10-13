@@ -1,18 +1,27 @@
 import React, { useMemo } from 'react';
 import { CheckCircle2, ShoppingBag, History } from 'lucide-react';
-import { addresses, paymentMethods } from './product';
+import { paymentMethods } from './product';
+import type { Address } from '../types';
 
 interface ConfirmationProps {
   orderId: string | null;
   onBackToHome: () => void;
   onShowOrderHistory: () => void;
+  addresses: Address[];
   selectedAddressId: string | undefined;
   selectedPaymentId: string;
 }
 
-const Confirmation: React.FC<ConfirmationProps> = ({ orderId, onBackToHome, onShowOrderHistory, selectedAddressId, selectedPaymentId }) => {
+const Confirmation: React.FC<ConfirmationProps> = ({ 
+  orderId, 
+  onBackToHome, 
+  onShowOrderHistory, 
+  addresses, 
+  selectedAddressId, 
+  selectedPaymentId 
+}) => { 
   
-  const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [selectedAddressId]);
+  const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [selectedAddressId, addresses]);
   const selectedPayment = useMemo(() => paymentMethods.find(p => p.id === selectedPaymentId), [selectedPaymentId]);
   
   return (
@@ -31,7 +40,7 @@ const Confirmation: React.FC<ConfirmationProps> = ({ orderId, onBackToHome, onSh
             <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                     <span className="text-brand-subtext">Nomor Pesanan:</span>
-                    <span className="font-semibold text-indigo-600">{orderId}</span>
+                    <span className="font-semibold text-indigo-600">#{orderId?.substring(0, 8)}</span>
                 </div>
                  <div className="flex justify-between">
                     <span className="text-brand-subtext">Tanggal:</span>
@@ -51,7 +60,7 @@ const Confirmation: React.FC<ConfirmationProps> = ({ orderId, onBackToHome, onSh
                 <div className="flex justify-between items-start pt-3 border-t border-gray-200 mt-3">
                     <span className="text-brand-subtext">Alamat Pengiriman:</span>
                     {selectedAddress ? (
-                         <p className="font-medium text-brand-text text-right whitespace-pre-line">{selectedAddress.details.split('\n').slice(0, 2).join('\n')}</p>
+                         <p className="font-medium text-brand-text text-right whitespace-pre-line">{`${selectedAddress.fullName}\n${selectedAddress.address}, ${selectedAddress.city}`}</p>
                     ) : (
                          <p className="font-medium text-brand-text text-right">N/A</p>
                     )}

@@ -5,10 +5,11 @@ import type { User as UserType } from '../types';
 interface ProfileDropdownProps {
   onLogout: () => void;
   onShowOrders: () => void;
+  onShowProfile: () => void;
   currentUser: UserType;
 }
 
-const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrders, currentUser }) => {
+const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrders, onShowProfile, currentUser }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -42,12 +43,16 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrder
           </div>
           <div className="py-1">
             <button
+              onClick={() => {
+                onShowProfile();
+                setIsOpen(false);
+              }}
               className="w-full text-left flex items-center px-4 py-2 text-sm text-brand-text hover:bg-gray-100"
             >
               <User className="w-4 h-4 mr-3" />
               Profil
             </button>
-            {currentUser.role === 'customer' && (
+            {currentUser.role === 'USER' && (
               <button
                 onClick={() => {
                   onShowOrders();

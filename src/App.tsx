@@ -12,6 +12,7 @@ import Login from './components/Login';
 import Register from './components/Register';
 import OrderHistory from './components/OrderHistory';
 import AdminDashboard from './components/AdminDashboard';
+import Profile from './components/Profile';
 import { filterOptions, addresses, deliveryOptions } from './components/product';
 
 import type { Product, CartItem, User } from './types';
@@ -27,7 +28,7 @@ const App: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
-  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin';
+  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin' | 'profile';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -238,6 +239,14 @@ const App: React.FC = () => {
     setView('orderHistory');
   };
 
+  const handleShowProfile = () => {
+    setView('profile');
+  };
+
+  const handleProfileUpdate = (updatedUser: User) => {
+    setCurrentUser(updatedUser);
+  };
+
   const handleGoToCheckout = () => {
     setView('checkout');
   };
@@ -335,6 +344,8 @@ const App: React.FC = () => {
                 />
       case 'orderHistory':
         return <OrderHistory />;
+      case 'profile':
+        return currentUser ? <Profile currentUser={currentUser} onProfileUpdate={handleProfileUpdate} onBack={handleBackToList} /> : null;
       case 'list':
       default:
         return (
@@ -382,6 +393,7 @@ const App: React.FC = () => {
               currentUser={currentUser}
               onAuthClick={handleAuthClick}
               onShowOrders={handleShowOrderHistory}
+              onShowProfile={handleShowProfile}
             />
           )}
           <div className={`flex-1 ${noScrollViews.includes(view) ? 'overflow-y-hidden' : 'overflow-y-auto'}`}>

@@ -59,7 +59,7 @@ const App: React.FC = () => {
           if (response.ok) {
             const user = await response.json();
             setCurrentUser(user);
-            fetchCart(token); // Fetch cart after user is verified
+            fetchCart(); // Fetch cart after user is verified
           } else {
             localStorage.removeItem('token');
           }
@@ -70,25 +70,28 @@ const App: React.FC = () => {
       }
     };
 
-    const fetchCart = async (token: string) => {
-      try {
-        const response = await fetch('http://localhost:3000/api/cart', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-        if (response.ok) {
-          const cartData = await response.json();
-          setCart(cartData);
-        }
-      } catch (error) {
-        console.error('Failed to fetch cart:', error);
-      }
-    };
-
     fetchProducts();
     verifyUser();
   }, []);
+
+  const fetchCart = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return; // No user logged in
+
+    try {
+      const response = await fetch('http://localhost:3000/api/cart', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      if (response.ok) {
+        const cartData = await response.json();
+        setCart(cartData);
+      }
+    } catch (error) {
+      console.error('Failed to fetch cart:', error);
+    }
+  };
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(addresses.find(a => a.isDefault)?.id);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string>(deliveryOptions[0].id);
@@ -269,6 +272,7 @@ const App: React.FC = () => {
   
   const handleLoginSuccess = (user: User) => {
     setCurrentUser(user);
+    fetchCart(); // Fetch cart on successful login
     setView(user.role === 'ADMIN' ? 'admin' : 'list');
   };
   
@@ -279,6 +283,7 @@ const App: React.FC = () => {
   const handleLogout = () => {
     setCurrentUser(null);
     localStorage.removeItem('token');
+    setCart([]); // Clear cart state on logout
     setView('list');
   };
 

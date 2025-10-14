@@ -4,48 +4,34 @@ import { formatCurrency } from '../../utils/currency';
 
 export { formatCurrency };
 
-const monthMap: Record<string, string> = {
-  Januari: 'Jan',
-  Februari: 'Feb',
-  Maret: 'Mar',
-  April: 'Apr',
-  Mei: 'May',
-  Juni: 'Jun',
-  Juli: 'Jul',
-  Agustus: 'Aug',
-  September: 'Sep',
-  Oktober: 'Oct',
-  November: 'Nov',
-  Desember: 'Dec',
-};
-
 const monthOrder = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export const buildOverviewData = (orders: Order[]): OverviewDatum[] => {
-  const totals = new Map<string, number>();
-  monthOrder.forEach(month => totals.set(month, 0));
+  const totals = Array.from({ length: 12 }, () => 0);
 
   orders.forEach(order => {
-    const parts = order.date.split(' ');
-    const monthWord = parts[1];
-    const monthAbbr = monthMap[monthWord] ?? monthWord?.slice(0, 3) ?? 'Jan';
-    totals.set(monthAbbr, (totals.get(monthAbbr) ?? 0) + order.total);
+    const createdAt = order.createdAt ? new Date(order.createdAt) : null;
+    if (!createdAt || Number.isNaN(createdAt.getTime())) {
+      return;
+    }
+    const monthIndex = createdAt.getMonth();
+    totals[monthIndex] += order.totalPrice ?? 0;
   });
 
-  return monthOrder.map(month => ({
+  return monthOrder.map((month, index) => ({
     name: month,
-    total: totals.get(month) ?? 0,
+    total: totals[index] ?? 0,
   }));
 };
 
 export const buildRecentSales = (orders: Order[]): RecentSale[] => {
   return orders.slice(0, 6).map((order, index) => {
-    const firstItem = order.items[0];
+    const firstItem = order.orderItems?.[0];
     return {
       id: order.id,
-      name: firstItem?.name ?? `Order ${order.id}`,
+      name: firstItem?.title ?? `Order ${order.id.substring(0, 8)}`,
       email: `customer${index + 1}@shopku.id`,
-      total: order.total,
+      total: order.totalPrice ?? 0,
       image:
         firstItem?.image ??
         `https://images.unsplash.com/photo-1516387938699-a93567ec168e?w=80&h=80&fit=crop&auto=format&sig=${index + 1}`,

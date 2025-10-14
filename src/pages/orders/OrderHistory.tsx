@@ -1,16 +1,19 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { Truck, PackageCheck, Package, PackageX, Loader } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { Truck, PackageCheck, Package, PackageX, Loader, Navigation } from 'lucide-react';
 import { formatCurrency } from '../../utils/currency';
+import { apiFetchWithAuth, parseJson } from '../../services/apiClient';
+import type { Order, OrderStatus } from '../../types';
 
-const statusMap: { [key: string]: { text: string; bg: string; text_color: string; icon: React.ReactNode } } = {
+const statusMap: Record<OrderStatus, { text: string; bg: string; text_color: string; icon: React.ReactNode }> = {
   PROCESSING: { text: 'Diproses', bg: 'bg-blue-100', text_color: 'text-blue-700', icon: <Package className="w-4 h-4 mr-1.5" /> },
   SHIPPED: { text: 'Dikirim', bg: 'bg-yellow-100', text_color: 'text-yellow-700', icon: <Truck className="w-4 h-4 mr-1.5" /> },
+  IN_TRANSIT: { text: 'Dalam Perjalanan', bg: 'bg-purple-100', text_color: 'text-purple-700', icon: <Navigation className="w-4 h-4 mr-1.5" /> },
   DELIVERED: { text: 'Selesai', bg: 'bg-green-100', text_color: 'text-green-700', icon: <PackageCheck className="w-4 h-4 mr-1.5" /> },
   CANCELLED: { text: 'Dibatalkan', bg: 'bg-red-100', text_color: 'text-red-700', icon: <PackageX className="w-4 h-4 mr-1.5" /> },
 };
 
-const OrderStatusBadge: React.FC<{ status: string }> = ({ status }) => {
-  const style = statusMap[status] || statusMap.PROCESSING;
+const OrderStatusBadge: React.FC<{ status: OrderStatus }> = ({ status }) => {
+  const style = statusMap[status] ?? statusMap.PROCESSING;
   return (
     <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${style.bg} ${style.text_color}`}>
       {style.icon}
@@ -19,52 +22,46 @@ const OrderStatusBadge: React.FC<{ status: string }> = ({ status }) => {
   );
 };
 
-const OrderHistory: React.FC<{ onShowDetail: (order: any) => void }> = ({ onShowDetail }) => {
-  const [orders, setOrders] = useState<any[]>([]);
+const OrderHistory: React.FC<{ onShowDetail: (order: Order) => void }> = ({ onShowDetail }) => {
+  const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  type FilterStatus = 'Semua' | 'Diproses' | 'Dikirim' | 'Selesai';
+  type FilterStatus = 'Semua' | 'Diproses' | 'Dikirim' | 'Dalam Perjalanan' | 'Selesai';
   const [activeFilter, setActiveFilter] = useState<FilterStatus>('Semua');
 
-  useEffect(() => {
-    const fetchOrders = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setError('Anda harus login untuk melihat riwayat pesanan.');
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const response = await fetch('http://localhost:3000/api/orders', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setOrders(data);
-        } else {
-          setError('Gagal mengambil riwayat pesanan.');
-        }
-      } catch (err) {
-        setError('Terjadi kesalahan pada jaringan.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchOrders();
+  const fetchOrders = useCallback(async (withLoader: boolean) => {
+    if (withLoader) setIsLoading(true);
+    try {
+      const response = await apiFetchWithAuth('/orders');
+      const data = await parseJson<Order[]>(response);
+      setOrders(data);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengambil riwayat pesanan.');
+    } finally {
+      if (withLoader) setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchOrders(true);
+    const interval = setInterval(() => {
+      fetchOrders(false);
+    }, 15000);
+
+    return () => clearInterval(interval);
+  }, [fetchOrders]);
 
   const filteredOrders = useMemo(() => {
     if (activeFilter === 'Semua') return orders;
-    const backendStatus = Object.keys(statusMap).find(key => statusMap[key].text === activeFilter);
-    return orders.filter(order => order.orderStatus === backendStatus);
+    const backendStatus = (Object.keys(statusMap) as OrderStatus[]).find(
+      key => statusMap[key].text === activeFilter
+    );
+    return backendStatus ? orders.filter(order => order.orderStatus === backendStatus) : orders;
   }, [orders, activeFilter]);
 
-  const TABS: FilterStatus[] = ['Semua', 'Diproses', 'Dikirim', 'Selesai'];
+  const TABS: FilterStatus[] = ['Semua', 'Diproses', 'Dikirim', 'Dalam Perjalanan', 'Selesai'];
 
   if (isLoading) {
     return <div className="flex justify-center items-center p-10"><Loader className="animate-spin w-10 h-10 text-indigo-600"/></div>;
@@ -107,13 +104,13 @@ const OrderHistory: React.FC<{ onShowDetail: (order: any) => void }> = ({ onShow
                       </div>
                       <div className="flex items-center gap-3 my-4">
                           <div className="flex -space-x-4">
-                              {order.orderItems.slice(0, 4).map((item: any, index: number) => (
-                                  <img key={index} src={item.image} alt={item.title} className="w-16 h-16 object-cover rounded-lg bg-gray-100 border-2 border-white"/>
+                              {(order.orderItems ?? []).slice(0, 4).map((item, index) => (
+                                  <img key={`${order.id}-${item.id ?? index}`} src={item.image} alt={item.title} className="w-16 h-16 object-cover rounded-lg bg-gray-100 border-2 border-white"/>
                               ))}
                           </div>
-                          {order.orderItems.length > 4 && (
+                          {(order.orderItems?.length ?? 0) > 4 && (
                               <div className="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center font-bold text-brand-subtext border-2 border-white">
-                                  +{order.orderItems.length - 4}
+                                  +{(order.orderItems?.length ?? 0) - 4}
                               </div>
                           )}
                       </div>

@@ -444,8 +444,6 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     switch (view) {
-      case 'admin':
-        return <AdminDashboard onLogout={handleLogout} />;
       case 'login':
         return <Login onLoginSuccess={handleLoginSuccess} onSwitchToRegister={handleSwitchToRegister} onBackToHome={handleBackToList} />;
       case 'register':
@@ -539,10 +537,10 @@ const App: React.FC = () => {
   const noScrollViews = ['login', 'register', 'confirmation'];
   const isNoScrollView = noScrollViews.includes(view);
   
-  if (view === 'admin') {
+  if (currentUser?.role === 'ADMIN') {
     return (
       <div className="h-screen bg-gray-50 font-sans text-brand-text">
-        {renderContent()}
+        <AdminDashboard onLogout={handleLogout} />
       </div>
     );
   }

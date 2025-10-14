@@ -48,12 +48,15 @@ export interface TrackingEvent {
 
 export interface Order {
   id: string;
-  date: string;
-  status: 'Diproses' | 'Dikirim' | 'Selesai' | 'Dibatalkan';
-  items: Product[];
-  total: number;
-  trackingNumber?: string;
-  trackingHistory?: TrackingEvent[];
+  createdAt: string;
+  orderStatus: string;
+  totalPrice: number;
+  user?: {
+    name: string;
+  };
+  orderItems?: any[];
+  shippingInfo?: any;
+  payment?: any;
 }
 
 export interface User {

@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { LayoutDashboard, Box, ClipboardList, LogOut, Package, DollarSign, Users, CreditCard } from 'lucide-react';
-import { initialOrders } from '../../components/products/data';
 import type { AdminProduct, Order } from '../../types';
 import AdminSidebar from './AdminSidebar';
 import ProductManagement from './ProductManagement';
@@ -11,8 +10,6 @@ import type { ProductPayload, StatsCard } from './types';
 
 type AdminView = 'dashboard' | 'products' | 'orders';
 
-const dashboardOrders: Order[] = initialOrders;
-
 const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const [view, setView] = useState<AdminView>('dashboard');
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -20,12 +17,12 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const [productError, setProductError] = useState<string | null>(null);
   const [pendingEditProduct, setPendingEditProduct] = useState<AdminProduct | null>(null);
 
-  const overviewData = useMemo(() => buildOverviewData(dashboardOrders), []);
-  const recentSales = useMemo(() => buildRecentSales(dashboardOrders), []);
-  const totalRevenue = useMemo(() => dashboardOrders.reduce((sum, order) => sum + order.total, 0), []);
-  const totalPaidOrders = dashboardOrders.length;
-  const totalCustomers = useMemo(() => Math.max(dashboardOrders.length * 3, 12), []);
-  const totalSales = useMemo(() => dashboardOrders.reduce((sum, order) => sum + order.items.length, 0), []);
+  const overviewData = useMemo(() => buildOverviewData([]), []);
+  const recentSales = useMemo(() => buildRecentSales([]), []);
+  const totalRevenue = useMemo(() => 0, []);
+  const totalPaidOrders = 0;
+  const totalCustomers = useMemo(() => 0, []);
+  const totalSales = useMemo(() => 0, []);
 
   const topProducts = useMemo(() => {
     if (!products.length) {
@@ -243,7 +240,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
           />
         );
       case 'orders':
-        return <OrderManagement orders={dashboardOrders} />;
+        return <OrderManagement />;
       case 'dashboard':
       default:
         return (

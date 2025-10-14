@@ -18,7 +18,7 @@ import { filterOptions, deliveryOptions } from './components/products/data';
 import { useDebouncedValue } from './hooks/useDebouncedValue';
 import { apiFetch, apiFetchWithAuth, parseJson } from './services/apiClient';
 
-import type { Product, CartItem, User, Address } from './types';
+import type { Product, CartItem, User, Address, Order } from './types';
 
 interface FilterState {
   categories: string[];
@@ -34,7 +34,7 @@ const App: React.FC = () => {
   type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin' | 'profile' | 'orderDetail';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
-  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -282,7 +282,7 @@ const App: React.FC = () => {
     setView('orderHistory');
   };
 
-  const handleShowOrderDetail = (order: any) => {
+  const handleShowOrderDetail = (order: Order) => {
     setSelectedOrder(order);
     setView('orderDetail');
   };

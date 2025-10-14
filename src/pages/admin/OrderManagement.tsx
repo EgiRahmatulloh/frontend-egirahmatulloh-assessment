@@ -6,10 +6,12 @@ import { apiFetchWithAuth, parseJson } from '../../services/apiClient';
 const statusStyles: Record<string, string> = {
   Diproses: 'bg-blue-100 text-blue-700',
   Dikirim: 'bg-yellow-100 text-yellow-700',
+  'Dalam Perjalanan': 'bg-purple-100 text-purple-700',
   Selesai: 'bg-green-100 text-green-700',
   Dibatalkan: 'bg-red-100 text-red-700',
   PROCESSING: 'bg-blue-100 text-blue-700',
   SHIPPED: 'bg-yellow-100 text-yellow-700',
+  IN_TRANSIT: 'bg-purple-100 text-purple-700',
   DELIVERED: 'bg-green-100 text-green-700',
   CANCELLED: 'bg-red-100 text-red-700',
 };
@@ -103,6 +105,7 @@ const OrderManagement: React.FC = () => {
                   >
                     <option value="PROCESSING">Processing</option>
                     <option value="SHIPPED">Shipped</option>
+                    <option value="IN_TRANSIT">In Transit</option>
                     <option value="DELIVERED">Delivered</option>
                     <option value="CANCELLED">Cancelled</option>
                   </select>

@@ -38,25 +38,53 @@ export interface FilterOptions {
   ratings: RatingFilterOption[];
 }
 
-export interface TrackingEvent {
-    date: string;
-    status: string;
-    location: string;
-    isCompleted: boolean;
-    isActive: boolean;
+export type OrderStatus = 'PROCESSING' | 'SHIPPED' | 'IN_TRANSIT' | 'DELIVERED' | 'CANCELLED';
+
+export interface OrderTrackingUpdate {
+  id: string;
+  status: OrderStatus;
+  description?: string;
+  createdAt: string;
+}
+
+export interface OrderItem {
+  id: string;
+  title: string;
+  price: number;
+  quantity: number;
+  image: string;
+}
+
+export interface ShippingInfo {
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  pincode: string;
+}
+
+export interface OrderPayment {
+  paymentStatus: string;
+  paymentType: string;
 }
 
 export interface Order {
   id: string;
   createdAt: string;
-  orderStatus: string;
+  orderStatus: OrderStatus;
   totalPrice: number;
+  taxPrice?: number;
+  shippingPrice?: number;
+  trackingNumber?: string | null;
+  orderItems?: OrderItem[];
+  shippingInfo?: ShippingInfo;
+  payment?: OrderPayment;
+  trackingUpdates?: OrderTrackingUpdate[];
   user?: {
     name: string;
   };
-  orderItems?: any[];
-  shippingInfo?: any;
-  payment?: any;
 }
 
 export interface User {

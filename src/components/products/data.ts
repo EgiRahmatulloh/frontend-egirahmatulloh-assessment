@@ -1,6 +1,6 @@
 import { CreditCard, Landmark, Smartphone } from 'lucide-react';
 import React from 'react';
-import type { Product, FilterOptions, Order, User } from '../../types';
+import type { Product, FilterOptions, User } from '../../types';
 
 export const initialProducts: Product[] = [
   {
@@ -123,7 +123,7 @@ export const users: User[] = [
   },
 ];
 
-export const initialOrders: Order[] = [
+export const initialOrders = [
   {
     id: '#ORD-20231010-001',
     date: '10 Oktober 2025, 14:30',

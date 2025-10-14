@@ -8,6 +8,7 @@ export interface Product {
   category: string;
   brand: string;
   description: string;
+  stock?: number;
 }
 
 export interface AdminProduct extends Product {

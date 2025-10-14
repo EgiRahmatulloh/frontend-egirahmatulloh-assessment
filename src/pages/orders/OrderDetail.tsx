@@ -1,8 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Package, MapPin, CreditCard, Truck, Check, RefreshCw, XCircle } from 'lucide-react';
+import { ArrowLeft, Package, MapPin, CreditCard, Truck, Check, RefreshCw, XCircle, X } from 'lucide-react';
+import { Elements } from '@stripe/react-stripe-js';
+import { loadStripe, type StripeElementsOptions } from '@stripe/stripe-js';
 import { formatCurrency } from '../../utils/currency';
 import { apiFetchWithAuth, parseJson } from '../../services/apiClient';
 import type { Order, OrderStatus } from '../../types';
+import { requestOrderPaymentIntent } from '../../services/orderApi';
+import type { OrderPaymentSession } from '../../services/orderApi';
+import StripePaymentForm from '../../components/payments/StripePaymentForm';
 
 type TrackingTimelineStep = {
   status: OrderStatus;
@@ -164,10 +169,99 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ order, onBack }) => {
   const [orderData, setOrderData] = useState<Order | null>(order);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentSession, setPaymentSession] = useState<OrderPaymentSession | null>(null);
+  const [paymentFormError, setPaymentFormError] = useState<string | null>(null);
+  const [paymentInitError, setPaymentInitError] = useState<string | null>(null);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [isLoadingPaymentSession, setIsLoadingPaymentSession] = useState(false);
+
+  const stripePromise = useMemo(() => {
+    if (!paymentSession?.stripePublishableKey) {
+      return null;
+    }
+    return loadStripe(paymentSession.stripePublishableKey);
+  }, [paymentSession?.stripePublishableKey]);
+
+  const paymentElementsOptions = useMemo<StripeElementsOptions | undefined>(() => {
+    if (!paymentSession) {
+      return undefined;
+    }
+    return {
+      clientSecret: paymentSession.paymentIntentClientSecret,
+      appearance: {
+        theme: 'stripe',
+        variables: {
+          colorPrimary: '#4f46e5',
+        },
+        labels: 'floating',
+      },
+    };
+  }, [paymentSession]);
 
   useEffect(() => {
     setOrderData(order);
   }, [order]);
+
+  const handleOpenPaymentModal = async () => {
+    if (!orderData?.id) return;
+
+    setIsLoadingPaymentSession(true);
+    setPaymentInitError(null);
+    setPaymentFormError(null);
+
+    try {
+      const session = await requestOrderPaymentIntent(orderData.id);
+
+      if (!session.stripePublishableKey || !session.paymentIntentClientSecret) {
+        setPaymentInitError('Konfigurasi Stripe belum tersedia. Hubungi administrator.');
+        return;
+      }
+
+      setPaymentSession(session);
+      setIsPaymentModalOpen(true);
+    } catch (err) {
+      setPaymentInitError(err instanceof Error ? err.message : 'Gagal memulai pembayaran.');
+    } finally {
+      setIsLoadingPaymentSession(false);
+    }
+  };
+
+  const handleReloadPaymentSession = async () => {
+    if (!orderData?.id) return;
+
+    setIsLoadingPaymentSession(true);
+    setPaymentFormError(null);
+
+    try {
+      const session = await requestOrderPaymentIntent(orderData.id);
+
+      if (!session.stripePublishableKey || !session.paymentIntentClientSecret) {
+        setPaymentFormError('Konfigurasi Stripe belum tersedia. Hubungi administrator.');
+        return;
+      }
+
+      setPaymentSession(session);
+    } catch (err) {
+      setPaymentFormError(err instanceof Error ? err.message : 'Gagal memuat ulang sesi pembayaran.');
+    } finally {
+      setIsLoadingPaymentSession(false);
+    }
+  };
+
+  const handleClosePaymentModal = () => {
+    setIsPaymentModalOpen(false);
+    setPaymentSession(null);
+    setPaymentFormError(null);
+    setPaymentInitError(null);
+  };
+
+  useEffect(() => {
+    if (orderData?.payment?.paymentStatus === 'PAID' && isPaymentModalOpen) {
+      setIsPaymentModalOpen(false);
+      setPaymentSession(null);
+      setPaymentFormError(null);
+    }
+  }, [orderData?.payment?.paymentStatus, isPaymentModalOpen]);
 
   const fetchOrderDetail = useCallback(
     async (withLoader = false, controller?: { active: boolean }) => {
@@ -194,6 +288,14 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ order, onBack }) => {
     [order?.id]
   );
 
+  const handleStripePaymentSuccess = async () => {
+    setPaymentFormError(null);
+    await fetchOrderDetail(true);
+    setIsPaymentModalOpen(false);
+    setPaymentSession(null);
+    setPaymentInitError(null);
+  };
+
   useEffect(() => {
     if (!order?.id) return;
 
@@ -218,7 +320,45 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ order, onBack }) => {
   }
 
   return (
-    <section className="flex-1 min-w-0 animate-fade-in w-full">
+    <>
+      {isPaymentModalOpen && paymentSession && stripePromise && paymentElementsOptions && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+            <button
+              onClick={handleClosePaymentModal}
+              className="absolute top-4 right-4 text-gray-400 hover:text-indigo-600 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-2xl font-semibold text-brand-text mb-2">Bayar Pesanan</h3>
+            <p className="text-sm text-brand-subtext mb-4">
+              Pesanan #{(orderData?.id ?? order.id).substring(0, 8)} · Total{' '}
+              {formatCurrency(orderData?.totalPrice ?? order.totalPrice ?? 0)}
+            </p>
+            <Elements stripe={stripePromise} options={paymentElementsOptions}>
+              <StripePaymentForm onPaymentSuccess={handleStripePaymentSuccess} onError={setPaymentFormError} />
+            </Elements>
+            {paymentFormError && (
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <XCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{paymentFormError}</span>
+              </div>
+            )}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-brand-subtext">
+              <span>Stripe mengamankan data pembayaran Anda.</span>
+              <button
+                onClick={handleReloadPaymentSession}
+                disabled={isLoadingPaymentSession}
+                className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-700 disabled:text-indigo-300"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingPaymentSession ? 'animate-spin' : ''}`} />
+                {isLoadingPaymentSession ? 'Memuat...' : 'Muat ulang sesi'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      <section className="flex-1 min-w-0 animate-fade-in w-full">
       <header className="mb-8 flex items-center gap-4">
         <button onClick={onBack} className="text-gray-500 hover:text-indigo-600 transition-colors">
           <ArrowLeft className="w-6 h-6" />
@@ -353,10 +493,39 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ order, onBack }) => {
                 {orderData.payment.paymentStatus}
               </p>
             </div>
+            {orderData.payment.paymentStatus !== 'PAID' && (
+              <>
+                <div className="border-t my-3"></div>
+                <button
+                  onClick={handleOpenPaymentModal}
+                  disabled={isLoadingPaymentSession}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 text-white font-semibold py-2.5 rounded-lg hover:bg-opacity-90 transition-colors disabled:bg-indigo-400 disabled:cursor-not-allowed"
+                >
+                  {isLoadingPaymentSession ? (
+                    <>
+                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Menyiapkan...
+                    </>
+                  ) : (
+                    <>
+                      <CreditCard className="w-4 h-4" />
+                      Bayar Sekarang
+                    </>
+                  )}
+                </button>
+                {paymentInitError && (
+                  <p className="mt-2 text-xs text-red-600 text-center">{paymentInitError}</p>
+                )}
+              </>
+            )}
           </InfoCard>
         )}
       </div>
     </section>
+    </>
   );
 };
 

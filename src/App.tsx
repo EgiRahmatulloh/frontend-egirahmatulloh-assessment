@@ -17,8 +17,14 @@ import OrderDetail from './pages/orders/OrderDetail';
 import { filterOptions, deliveryOptions } from './components/products/data';
 import { useDebouncedValue } from './hooks/useDebouncedValue';
 import { apiFetch, apiFetchWithAuth, parseJson } from './services/apiClient';
+import {
+  createOrderWithPaymentIntent,
+  requestOrderPaymentIntent,
+  fetchOrderById,
+} from './services/orderApi';
 
 import type { Product, CartItem, User, Address, Order } from './types';
+import type { OrderPaymentSession } from './services/orderApi';
 
 interface FilterState {
   categories: string[];
@@ -111,6 +117,7 @@ const App: React.FC = () => {
     }
   }, [addresses]);
   const [selectedPaymentId, setSelectedPaymentId] = useState<string>('pay1');
+  const [paymentSession, setPaymentSession] = useState<OrderPaymentSession | null>(null);
 
   const [filters, setFilters] = useState<FilterState>({
     categories: [],
@@ -367,43 +374,65 @@ const App: React.FC = () => {
     setView('checkout');
   };
   
-  const handleGoToPayment = () => {
-    setView('payment');
-  }
+  const handleGoToPayment = async () => {
+    if (!selectedAddressId || !selectedDeliveryId) {
+      throw new Error('Alamat dan opsi pengiriman harus dipilih sebelum melanjutkan.');
+    }
+
+    try {
+      const session = await createOrderWithPaymentIntent({
+        selectedAddressId,
+        selectedDeliveryId,
+      });
+
+      setCart([]);
+      setPaymentSession(session);
+      setOrderId(session.order.id);
+      setSelectedOrder(session.order);
+      setView('payment');
+      window.scrollTo(0, 0);
+    } catch (error) {
+      console.error('Failed to initialize Stripe payment:', error);
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error('Gagal memulai pembayaran.');
+    }
+  };
   
   const handleBackToCheckout = () => {
+    setPaymentSession(null);
     setView('checkout');
-  }
+  };
 
-  const handlePlaceOrder = async () => {
-    const token = localStorage.getItem('token');
-    if (!token || !selectedAddressId || !selectedDeliveryId) {
-      alert("Informasi tidak lengkap untuk membuat pesanan.");
+  const handlePaymentSuccess = async () => {
+    if (!paymentSession) {
       return;
     }
 
     try {
-      const response = await apiFetchWithAuth('/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ selectedAddressId, selectedDeliveryId }),
-      });
-
-      if (response.ok) {
-        const newOrder = await response.json();
-        setCart([]); // Clear local cart
-        setOrderId(newOrder.id);
-        setView('confirmation');
-        window.scrollTo(0, 0);
-      } else {
-        alert('Gagal membuat pesanan.');
-      }
+      const refreshedOrder = await fetchOrderById(paymentSession.order.id);
+      setSelectedOrder(refreshedOrder);
+      setOrderId(refreshedOrder.id);
     } catch (error) {
-      console.error('Failed to place order:', error);
-      alert('Terjadi kesalahan saat membuat pesanan.');
+      console.error('Failed to refresh order after payment:', error);
+      setSelectedOrder(paymentSession.order);
+      setOrderId(paymentSession.order.id);
+    } finally {
+      setPaymentSession(null);
+      setView('confirmation');
+      window.scrollTo(0, 0);
     }
+  };
+
+  const handleReloadPaymentSession = async () => {
+    if (!paymentSession) {
+      throw new Error('Tidak ada pembayaran yang dapat dimuat ulang.');
+    }
+
+    const session = await requestOrderPaymentIntent(paymentSession.order.id);
+    setPaymentSession(session);
+    return session;
   };
   
   const handleLoginSuccess = (user: User) => {
@@ -480,15 +509,15 @@ const App: React.FC = () => {
                   setSelectedPaymentId={setSelectedPaymentId}
                 />;
       case 'payment':
-        return <Payment 
-                  cartItems={cart} 
-                  onBackToCheckout={handleBackToCheckout}
-                  onPlaceOrder={handlePlaceOrder}
-                  addresses={addresses}
-                  selectedAddressId={selectedAddressId}
-                  selectedDeliveryId={selectedDeliveryId}
-                  selectedPaymentId={selectedPaymentId}
-                />
+        return (
+          <Payment
+            session={paymentSession}
+            onBackToCheckout={handleBackToCheckout}
+            onPaymentSuccess={handlePaymentSuccess}
+            onReloadPaymentSession={handleReloadPaymentSession}
+            selectedPaymentId={selectedPaymentId}
+          />
+        );
       case 'confirmation':
         return <Confirmation 
                   orderId={orderId}

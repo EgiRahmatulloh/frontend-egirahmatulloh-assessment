@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Lock, CreditCard, ShieldCheck, User, Calendar, KeyRound } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
-import { deliveryOptions, paymentMethods } from './product';
+import { deliveryOptions, paymentMethods } from '../products/data';
 
-import type { CartItem, Address } from '../types';
+import type { CartItem, Address } from '../../types';
 
 interface PaymentProps {
     cartItems: CartItem[];

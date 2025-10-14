@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { CheckCircle2, ShoppingBag, History } from 'lucide-react';
-import { paymentMethods } from './product';
-import type { Address } from '../types';
+import { paymentMethods } from '../products/data';
+import type { Address } from '../../types';
 
 interface ConfirmationProps {
   orderId: string | null;

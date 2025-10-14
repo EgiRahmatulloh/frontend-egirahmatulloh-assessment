@@ -1,7 +1,7 @@
 import React from 'react';
 import ProductCard from './ProductCard';
 import { ArrowDown, Filter } from 'lucide-react';
-import type { Product } from '../types';
+import type { Product } from '../../types';
 
 interface ProductGridProps {
   products: Product[];

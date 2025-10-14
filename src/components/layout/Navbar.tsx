@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Search, User, ShoppingCart, Menu, X } from 'lucide-react';
-import ProfileDropdown from './ProfileDropdown';
-import type { User as UserType } from '../types';
+import ProfileDropdown from '../profile/ProfileDropdown';
+import type { User as UserType } from '../../types';
 
 interface NavbarProps {
 

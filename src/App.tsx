@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Navbar from './components/layout/Navbar';
 import Header from './components/layout/Header';
 import FilterSidebar from './components/products/FilterSidebar';
@@ -35,21 +35,35 @@ const App: React.FC = () => {
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const fetchProducts = useCallback(async (query: string = '') => {
+    try {
+      const url = query
+        ? `http://localhost:3000/api/products/search?query=${encodeURIComponent(query)}`
+        : 'http://localhost:3000/api/products';
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Gagal mengambil data produk dari server');
+      }
+      const data: Product[] = await response.json();
+      setProducts(data);
+    } catch (error) {
+      console.error("Gagal mengambil data produk:", error);
+    }
+  }, []);
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await fetch('http://localhost:3000/api/products');
-        if (!response.ok) {
-          throw new Error('Gagal mengambil data produk dari server');
-        }
-        const data: Product[] = await response.json();
-        setProducts(data);
-      } catch (error) {
-        console.error("Gagal mengambil data produk:", error);
-      }
-    };
+    const handler = setTimeout(() => {
+      fetchProducts(searchQuery);
+    }, 300); // Debounce for 300ms
 
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchQuery, fetchProducts]);
+
+  useEffect(() => {
     const verifyUser = async () => {
       const token = localStorage.getItem('token');
       if (token) {
@@ -74,7 +88,6 @@ const App: React.FC = () => {
       }
     };
 
-    fetchProducts();
     verifyUser();
   }, []);
 
@@ -432,6 +445,10 @@ const App: React.FC = () => {
   const handleSwitchToRegister = () => setView('register');
   const handleSwitchToLogin = () => setView('login');
 
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+  };
+
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const renderContent = () => {
@@ -509,7 +526,7 @@ const App: React.FC = () => {
               options={filterOptions}
               onClearFilters={handleClearFilters}
               isOpen={isSidebarOpen}
-              onClose={() => setIsSidebarOpen(false)}
+              onClose={() => setIsSidebarId(false)}
             />
             <ProductGrid 
               products={filteredProducts} 
@@ -550,7 +567,7 @@ const App: React.FC = () => {
             />
           )}
           <div className={`flex-1 ${noScrollViews.includes(view) ? 'overflow-y-hidden' : 'overflow-y-auto'}`}>
-            {!['checkout', 'payment', 'confirmation', 'login', 'register', 'orderHistory'].includes(view) && <Header />}
+            {!['checkout', 'payment', 'confirmation', 'login', 'register', 'orderHistory'].includes(view) && <Header onSearch={handleSearch} />}
             <div className={`flex flex-col lg:flex-row gap-5 ${!['login', 'register'].includes(view) ? 'px-4 sm:px-6 lg:px-10 pb-10' : ''} ${isNoScrollView ? 'h-full' : ''}`}>
               {renderContent()}
             </div>

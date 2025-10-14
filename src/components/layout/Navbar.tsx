@@ -101,11 +101,7 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser,
 
         <div className="hidden lg:flex gap-4 items-center">
 
-            <NavIconButton>
 
-                <Search className="w-5 h-5 text-brand-subtext" />
-
-            </NavIconButton>
 
             {currentUser ? (
 
@@ -145,9 +141,7 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser,
                   ))}
                    <div className="border-t my-2"></div>
                    <div className="flex justify-center gap-4 py-2">
-                       <NavIconButton>
-                          <Search className="w-5 h-5 text-brand-subtext" />
-                      </NavIconButton>
+
                       {currentUser ? (
                         <ProfileDropdown currentUser={currentUser} onLogout={() => { onAuthClick(); setIsMenuOpen(false); }} onShowOrders={() => { onShowOrders(); setIsMenuOpen(false); }} onShowProfile={() => { onShowProfile(); setIsMenuOpen(false); }} />
                       ) : (

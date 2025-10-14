@@ -123,14 +123,29 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-brand-subtext mb-1">URL Gambar</label>
+            <label className="block text-sm font-medium text-brand-subtext mb-1">Gambar Produk</label>
             <input
-              type="url"
-              value={formState.image}
-              onChange={onFieldChange('image')}
+              type="file"
+              accept="image/*"
+              onChange={(e) => onFieldChange('image')(e as React.ChangeEvent<HTMLInputElement>)}
               className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:outline-none"
-              placeholder="https://contoh.com/gambar.jpg"
             />
+            {formState.image && (
+              <div className="mt-2">
+                {typeof formState.image === 'string' ? (
+                  <img src={formState.image} alt="Product Preview" className="w-24 h-24 object-cover rounded-lg" />
+                ) : (
+                  <img src={URL.createObjectURL(formState.image)} alt="Product Preview" className="w-24 h-24 object-cover rounded-lg" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => onFieldChange('image')({ target: { value: null } } as React.ChangeEvent<HTMLInputElement>)}
+                  className="mt-1 text-red-500 text-sm"
+                >
+                  Hapus Gambar
+                </button>
+              </div>
+            )}
           </div>
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-brand-subtext mb-1">Deskripsi</label>

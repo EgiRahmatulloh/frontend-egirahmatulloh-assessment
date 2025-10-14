@@ -17,11 +17,11 @@ export type RecentSale = {
 export type ProductPayload = {
   name: string;
   description: string;
-  category: string;
+  categoryName: string;
   brand: string;
   price: number;
   stock: number;
-  image: string;
+  image?: string | File | null;
 };
 
 export type ProductFormState = {
@@ -31,7 +31,7 @@ export type ProductFormState = {
   brand: string;
   price: string;
   stock: string;
-  image: string;
+  image: string | File | null;
 };
 
 export const initialFormState: ProductFormState = {
@@ -41,7 +41,7 @@ export const initialFormState: ProductFormState = {
   brand: '',
   price: '',
   stock: '',
-  image: '',
+  image: null,
 };
 
 export type StatsCard = {

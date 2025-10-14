@@ -526,7 +526,7 @@ const App: React.FC = () => {
               options={filterOptions}
               onClearFilters={handleClearFilters}
               isOpen={isSidebarOpen}
-              onClose={() => setIsSidebarId(false)}
+              onClose={() => setIsSidebarOpen(false)}
             />
             <ProductGrid 
               products={filteredProducts} 

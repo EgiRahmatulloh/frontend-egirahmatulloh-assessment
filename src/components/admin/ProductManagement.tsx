@@ -48,7 +48,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
       brand: product.brand,
       price: product.price.toString(),
       stock: product.stock.toString(),
-      image: product.image || '',
+      image: product.image || null,
     });
     setMode('edit');
     setActiveId(product.id);
@@ -65,10 +65,22 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
   const handleInputChange =
     (field: keyof ProductFormState) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setFormState(prev => ({
-        ...prev,
-        [field]: event.target.value,
-      }));
+      if (field === 'image' && event.target instanceof HTMLInputElement && event.target.files) {
+        setFormState(prev => ({
+          ...prev,
+          [field]: event.target.files[0] || null,
+        }));
+      } else if (field === 'image' && event.target.value === null) {
+        setFormState(prev => ({
+          ...prev,
+          [field]: null,
+        }));
+      } else {
+        setFormState(prev => ({
+          ...prev,
+          [field]: event.target.value,
+        }));
+      }
     };
 
   useEffect(() => {
@@ -104,22 +116,35 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
       return;
     }
 
-    const payload: ProductPayload = {
-      name: trimmedName,
-      description: formState.description.trim(),
-      category: trimmedCategory,
-      brand: trimmedBrand,
-      price: priceValue,
-      stock: stockValue,
-      image: formState.image.trim(),
-    };
+    let payload: ProductPayload | FormData;
+
+    if (formState.image instanceof File) {
+      payload = new FormData();
+      payload.append('name', trimmedName);
+      payload.append('description', formState.description.trim());
+      payload.append('categoryName', trimmedCategory);
+      payload.append('brand', trimmedBrand);
+      payload.append('price', priceValue.toString());
+      payload.append('stock', stockValue.toString());
+      payload.append('image', formState.image);
+    } else {
+      payload = {
+        name: trimmedName,
+        description: formState.description.trim(),
+        categoryName: trimmedCategory,
+        brand: trimmedBrand,
+        price: priceValue,
+        stock: stockValue,
+        image: formState.image === null ? 'null' : formState.image, // Send 'null' string if image is cleared
+      };
+    }
 
     setSubmitting(true);
     try {
       if (mode === 'create') {
-        await onCreate(payload);
+        await onCreate(payload as ProductPayload);
       } else if (activeId) {
-        await onUpdate(activeId, payload);
+        await onUpdate(activeId, payload as ProductPayload);
       } else {
         throw new Error('Produk tidak ditemukan.');
       }

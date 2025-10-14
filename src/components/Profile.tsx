@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { User, Address } from '../types';
-import { User as UserIcon, Mail, Lock, Save, ArrowLeft, MapPin, Plus, Trash2, Edit } from 'lucide-react';
+import { User as UserIcon, Mail, Lock, Save, ArrowLeft, Plus, Trash2, Edit } from 'lucide-react';
 
 // Address Form Sub-component
 interface AddressFormProps {

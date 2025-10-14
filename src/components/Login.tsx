@@ -1,6 +1,5 @@
 import React from 'react';
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import { users } from '../components/product';
 import type { User } from '../types';
 
 interface LoginProps {

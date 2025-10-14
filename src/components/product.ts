@@ -112,14 +112,14 @@ export const users: User[] = [
     name: 'Budi Santoso',
     email: 'user@example.com',
     password: 'password123',
-    role: 'customer',
+    role: 'USER',
   },
   {
     id: 'admin1',
     name: 'Admin ShopKu',
     email: 'admin@example.com',
     password: 'password123',
-    role: 'admin',
+    role: 'ADMIN',
   },
 ];
 

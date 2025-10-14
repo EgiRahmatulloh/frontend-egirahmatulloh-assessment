@@ -10,6 +10,13 @@ export interface Product {
   description: string;
 }
 
+export interface AdminProduct extends Product {
+  stock: number;
+  categoryId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CartItem extends Product {
   quantity: number;
 }

@@ -11,7 +11,7 @@ import Confirmation from './components/Confirmation';
 import Login from './components/Login';
 import Register from './components/Register';
 import OrderHistory from './components/OrderHistory';
-import AdminDashboard from './components/AdminDashboard';
+import AdminDashboard from './components/admin/AdminDashboard';
 import Profile from './components/Profile';
 import OrderDetail from './components/OrderDetail';
 import { filterOptions, deliveryOptions } from './components/product';

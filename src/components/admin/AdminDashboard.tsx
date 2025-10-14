@@ -129,16 +129,19 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   }, [fetchProducts]);
 
   const handleCreateProduct = useCallback(
-    async (payload: ProductPayload) => {
+    async (payload: ProductPayload | FormData) => {
+      const headers: HeadersInit = {};
+      if (!(payload instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+      }
+
       const response = await authenticatedFetch('http://localhost:3000/api/products', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+        headers: headers,
+        body: payload instanceof FormData ? payload : JSON.stringify({
           name: payload.name,
           description: payload.description,
-          categoryName: payload.category,
+          categoryName: (payload as ProductPayload).categoryName,
           brand: payload.brand,
           price: payload.price,
           stock: payload.stock,
@@ -157,16 +160,19 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   );
 
   const handleUpdateProduct = useCallback(
-    async (id: string, payload: ProductPayload) => {
+    async (id: string, payload: ProductPayload | FormData) => {
+      const headers: HeadersInit = {};
+      if (!(payload instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+      }
+
       const response = await authenticatedFetch(`http://localhost:3000/api/products/${id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+        headers: headers,
+        body: payload instanceof FormData ? payload : JSON.stringify({
           name: payload.name,
           description: payload.description,
-          categoryName: payload.category,
+          categoryName: (payload as ProductPayload).categoryName,
           brand: payload.brand,
           price: payload.price,
           stock: payload.stock,

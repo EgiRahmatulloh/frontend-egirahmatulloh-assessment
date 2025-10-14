@@ -1,47 +1,33 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import {
   LayoutDashboard,
   Box,
   ClipboardList,
   LogOut,
-  BarChart2,
   RefreshCw,
   Edit2,
   Trash2,
   Plus,
   X,
+  Package,
+  DollarSign,
+  Users,
+  CreditCard,
+  TrendingUp,
+  Star,
+  PencilLine,
+  Trash as TrashIcon,
 } from 'lucide-react';
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { initialOrders } from './product';
 import type { AdminProduct } from '../types';
 
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 
-const StatCard: React.FC<{ title: string; value: string; icon: React.ReactNode }> = ({ title, value, icon }) => (
-  <div className="bg-white p-6 rounded-xl shadow-md flex items-center gap-4">
-    <div className="bg-indigo-100 p-3 rounded-full">{icon}</div>
-    <div>
-      <p className="text-sm text-brand-subtext">{title}</p>
-      <p className="text-2xl font-bold text-brand-text">{value}</p>
-    </div>
-  </div>
-);
-
-const DashboardHome: React.FC<{ productCount: number }> = ({ productCount }) => {
-  const totalRevenue = useMemo(() => initialOrders.reduce((sum, order) => sum + order.total, 0), []);
-  const totalOrders = initialOrders.length;
-
-  return (
-    <div>
-      <h2 className="text-3xl font-bold text-brand-text mb-6">Dashboard</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <StatCard title="Total Pendapatan" value={formatCurrency(totalRevenue)} icon={<BarChart2 className="w-6 h-6 text-indigo-600" />} />
-        <StatCard title="Total Produk" value={productCount.toString()} icon={<Box className="w-6 h-6 text-indigo-600" />} />
-        <StatCard title="Total Pesanan" value={totalOrders.toString()} icon={<ClipboardList className="w-6 h-6 text-indigo-600" />} />
-      </div>
-    </div>
-  );
-};
+type OverviewDatum = { name: string; total: number };
+type RecentSale = { id: string; name: string; email: string; total: number; image: string };
 
 type ProductPayload = {
   name: string;
@@ -73,6 +59,55 @@ const initialFormState: ProductFormState = {
   image: '',
 };
 
+const monthMap: Record<string, string> = {
+  Januari: 'Jan',
+  Februari: 'Feb',
+  Maret: 'Mar',
+  April: 'Apr',
+  Mei: 'May',
+  Juni: 'Jun',
+  Juli: 'Jul',
+  Agustus: 'Aug',
+  September: 'Sep',
+  Oktober: 'Oct',
+  November: 'Nov',
+  Desember: 'Dec',
+};
+
+const monthOrder = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const buildOverviewData = (orders: typeof initialOrders): OverviewDatum[] => {
+  const totals = new Map<string, number>();
+  monthOrder.forEach(month => totals.set(month, 0));
+
+  orders.forEach(order => {
+    const parts = order.date.split(' ');
+    const monthWord = parts[1];
+    const monthAbbr = monthMap[monthWord] ?? monthWord?.slice(0, 3) ?? 'Jan';
+    totals.set(monthAbbr, (totals.get(monthAbbr) ?? 0) + order.total);
+  });
+
+  return monthOrder.map(month => ({
+    name: month,
+    total: totals.get(month) ?? 0,
+  }));
+};
+
+const buildRecentSales = (orders: typeof initialOrders): RecentSale[] => {
+  return orders.slice(0, 6).map((order, index) => {
+    const firstItem = order.items[0];
+    return {
+      id: order.id,
+      name: firstItem?.name ?? `Order ${order.id}`,
+      email: `customer${index + 1}@shopku.id`,
+      total: order.total,
+      image:
+        firstItem?.image ??
+        `https://images.unsplash.com/photo-1516387938699-a93567ec168e?w=80&h=80&fit=crop&auto=format&sig=${index + 1}`,
+    };
+  });
+};
+
 interface ProductFormModalProps {
   isOpen: boolean;
   mode: 'create' | 'edit';
@@ -84,6 +119,7 @@ interface ProductFormModalProps {
   ) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   onClose: () => void;
+  onAfterClose?: () => void;
 }
 
 const ProductFormModal: React.FC<ProductFormModalProps> = ({
@@ -95,14 +131,20 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
   onFieldChange,
   onSubmit,
   onClose,
+  onAfterClose,
 }) => {
   if (!isOpen) {
     return null;
   }
 
+  const handleDismiss = () => {
+    onClose();
+    onAfterClose?.();
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={handleDismiss} />
       <div
         role="dialog"
         aria-modal="true"
@@ -110,7 +152,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
       >
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleDismiss}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
           aria-label="Tutup form produk"
         >
@@ -209,8 +251,9 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
           <div className="md:col-span-2 flex justify-end gap-3">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleDismiss}
               className="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100"
+              data-testid="product-form-cancel"
             >
               Batal
             </button>
@@ -236,6 +279,8 @@ interface ProductManagementProps {
   onUpdate: (id: string, payload: ProductPayload) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onRefresh: () => Promise<void>;
+  externalEditProduct: AdminProduct | null;
+  onClearExternalEdit: () => void;
 }
 
 const ProductManagement: React.FC<ProductManagementProps> = ({
@@ -246,6 +291,8 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
   onUpdate,
   onDelete,
   onRefresh,
+  externalEditProduct,
+  onClearExternalEdit,
 }) => {
   const [formState, setFormState] = useState<ProductFormState>(initialFormState);
   const [mode, setMode] = useState<'create' | 'edit'>('create');
@@ -285,6 +332,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
   const closeModal = () => {
     setIsModalOpen(false);
     resetForm();
+    onClearExternalEdit();
   };
 
   const handleInputChange =
@@ -295,6 +343,14 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
         [field]: event.target.value,
       }));
     };
+
+  useEffect(() => {
+    if (externalEditProduct) {
+      openEditModal(externalEditProduct);
+      onClearExternalEdit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalEditProduct]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -455,12 +511,13 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
         onFieldChange={handleInputChange}
         onSubmit={handleSubmit}
         onClose={closeModal}
+        onAfterClose={onClearExternalEdit}
       />
     </div>
   );
 };
 
-const statusStyles: { [key: string]: string } = {
+const statusStyles: Record<string, string> = {
   Diproses: 'bg-blue-100 text-blue-700',
   Dikirim: 'bg-yellow-100 text-yellow-700',
   Selesai: 'bg-green-100 text-green-700',
@@ -506,7 +563,6 @@ const OrderManagement: React.FC = () => (
     </div>
   </div>
 );
-
 const SidebarItem: React.FC<{ icon: React.ReactNode; label: string; active: boolean; onClick: () => void }> = ({
   icon,
   label,
@@ -524,6 +580,213 @@ const SidebarItem: React.FC<{ icon: React.ReactNode; label: string; active: bool
   </button>
 );
 
+type StatsCard = { label: string; value: string; change: string; icon: LucideIcon };
+
+interface DashboardOverviewProps {
+  statsCards: StatsCard[];
+  overviewData: OverviewDatum[];
+  totalRevenue: number;
+  recentSales: RecentSale[];
+  topProducts: AdminProduct[];
+  onEditProduct: (product: AdminProduct) => void;
+  onDeleteProduct: (productId: string) => void;
+}
+
+const DashboardOverview: React.FC<DashboardOverviewProps> = ({
+  statsCards,
+  overviewData,
+  totalRevenue,
+  recentSales,
+  topProducts,
+  onEditProduct,
+  onDeleteProduct,
+}) => {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-y-2">
+        <h2 className="text-3xl font-bold text-brand-text">Dashboard</h2>
+        <p className="text-brand-subtext">Pantau performa toko Anda dengan ringkasan metrik penting.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {statsCards.map(card => (
+          <div key={card.label} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col gap-6">
+            <div className="flex items-center justify-between">
+              <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
+                <card.icon size={26} />
+              </div>
+              <span className="flex items-center gap-1 rounded-full border border-indigo-200 px-3 py-1 text-sm font-medium text-indigo-600">
+                <TrendingUp size={18} />
+                {card.change}
+              </span>
+            </div>
+            <div>
+              <p className="text-sm text-brand-subtext">{card.label}</p>
+              <p className="text-3xl font-semibold text-brand-text">{card.value}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 col-span-1 lg:col-span-4 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-brand-subtext">Ringkasan Penjualan</p>
+              <p className="text-xl font-semibold text-brand-text">{formatCurrency(totalRevenue)}</p>
+            </div>
+          </div>
+          <div className="h-[320px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={overviewData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <Tooltip
+                  cursor={{ stroke: '#6366f1', strokeWidth: 1, strokeOpacity: 0.2 }}
+                  formatter={(value: number) => formatCurrency(value)}
+                />
+                <XAxis dataKey="name" stroke="#94a3b8" tickLine={false} axisLine={false} />
+                <YAxis
+                  stroke="#94a3b8"
+                  tickFormatter={(value: number) =>
+                    new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
+                  }
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Area type="monotone" dataKey="total" stroke="#4f46e5" fillOpacity={1} fill="url(#colorRevenue)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 col-span-1 lg:col-span-3 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <p className="text-lg font-semibold text-brand-text">Penjualan Terbaru</p>
+            <span className="text-sm text-brand-subtext">{recentSales.length} transaksi</span>
+          </div>
+          <div className="space-y-4 max-h-[320px] overflow-y-auto pr-1">
+            {recentSales.length === 0 && (
+              <p className="text-sm text-brand-subtext italic">Belum ada data penjualan.</p>
+            )}
+            {recentSales.map(sale => (
+              <div key={sale.id} className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-4">
+                  <img className="h-12 w-12 rounded-full object-cover" src={sale.image} alt={sale.name} loading="lazy" />
+                  <div>
+                    <p className="font-medium text-brand-text">{sale.name}</p>
+                    <p className="text-sm text-brand-subtext">{sale.email}</p>
+                  </div>
+                </div>
+                <p className="font-medium text-brand-text">{formatCurrency(sale.total)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <p className="text-lg font-semibold text-brand-text">Produk Teratas</p>
+            <p className="text-sm text-brand-subtext">Pantau performa produk dengan rating dan stok.</p>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm text-left text-gray-600">
+            <thead className="uppercase text-xs text-gray-500 bg-gray-50">
+              <tr>
+                <th className="px-4 py-3 font-medium text-gray-500">#</th>
+                <th className="px-4 py-3 font-medium text-gray-500">Produk</th>
+                <th className="px-4 py-3 font-medium text-gray-500">Harga</th>
+                <th className="px-4 py-3 font-medium text-gray-500">Status</th>
+                <th className="px-4 py-3 font-medium text-gray-500">Rating</th>
+                <th className="px-4 py-3 font-medium text-gray-500 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {topProducts.map((product, index) => {
+                const inStock = product.stock > 0;
+                return (
+                  <tr key={product.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-4 py-3 text-gray-500">{index + 1}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-4">
+                        <img
+                          src={
+                            product.image ||
+                            `https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=80&h=80&fit=crop&auto=format&sig=${index}`
+                          }
+                          alt={product.name}
+                          className="h-14 w-14 rounded-lg object-cover flex-shrink-0"
+                          loading="lazy"
+                        />
+                        <div>
+                          <p className="font-medium text-brand-text">{product.name}</p>
+                          <p className="text-sm text-brand-subtext">
+                            {(product.description || '').slice(0, 60)}
+                            {product.description.length > 60 ? '...' : ''}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 font-medium text-brand-text">{formatCurrency(product.price)}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${
+                          inStock
+                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+                            : 'bg-rose-50 text-rose-600 border border-rose-100'
+                        }`}
+                      >
+                        {inStock ? 'Tersedia' : 'Stok Habis'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex items-center gap-2 text-brand-text font-medium">
+                        <Star className="w-4 h-4 fill-yellow-400 stroke-yellow-400" />
+                        {product.rating.toFixed(1)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3 justify-center">
+                        <button
+                          onClick={() => onEditProduct(product)}
+                          className="text-indigo-600 hover:text-indigo-700 transition-colors"
+                          aria-label={`Edit ${product.name}`}
+                        >
+                          <PencilLine size={18} />
+                        </button>
+                        <button
+                          onClick={() => onDeleteProduct(product.id)}
+                          className="text-rose-500 hover:text-rose-600 transition-colors"
+                          aria-label={`Hapus ${product.name}`}
+                        >
+                          <TrashIcon size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {!topProducts.length && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6 text-center text-brand-subtext italic">
+                    Belum ada data produk untuk ditampilkan.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 type AdminView = 'dashboard' | 'products' | 'orders';
 
 const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
@@ -531,7 +794,64 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
   const [productError, setProductError] = useState<string | null>(null);
+  const [pendingEditProduct, setPendingEditProduct] = useState<AdminProduct | null>(null);
 
+  const dashboardOrders = initialOrders;
+
+  const overviewData = useMemo(() => buildOverviewData(dashboardOrders), [dashboardOrders]);
+  const recentSales = useMemo(() => buildRecentSales(dashboardOrders), [dashboardOrders]);
+
+  const totalRevenue = useMemo(() => dashboardOrders.reduce((sum, order) => sum + order.total, 0), [dashboardOrders]);
+  const totalPaidOrders = dashboardOrders.length;
+  const totalCustomers = useMemo(() => Math.max(dashboardOrders.length * 3, 12), [dashboardOrders.length]);
+  const totalSales = useMemo(
+    () => dashboardOrders.reduce((sum, order) => sum + order.items.length, 0),
+    [dashboardOrders],
+  );
+
+  const topProducts = useMemo(() => {
+    if (!products.length) {
+      return [];
+    }
+    return [...products]
+      .sort(
+        (a, b) =>
+          (b.rating ?? 0) - (a.rating ?? 0) ||
+          (b.reviewCount ?? 0) - (a.reviewCount ?? 0) ||
+          b.price - a.price,
+      )
+      .slice(0, 6);
+  }, [products]);
+
+  const statsCards: StatsCard[] = useMemo(
+    () => [
+      {
+        label: 'Total Produk',
+        value: products.length.toLocaleString('id-ID'),
+        icon: Package,
+        change: '+25%',
+      },
+      {
+        label: 'Total Pesanan Dibayar',
+        value: totalPaidOrders.toLocaleString('id-ID'),
+        icon: DollarSign,
+        change: '+12%',
+      },
+      {
+        label: 'Total Pelanggan',
+        value: totalCustomers.toLocaleString('id-ID'),
+        icon: Users,
+        change: '+15%',
+      },
+      {
+        label: 'Total Penjualan',
+        value: totalSales.toLocaleString('id-ID'),
+        icon: CreditCard,
+        change: '+19%',
+      },
+    ],
+    [products.length, totalPaidOrders, totalCustomers, totalSales],
+  );
   const extractErrorMessage = async (response: Response) => {
     try {
       const payload = await response.json();
@@ -660,6 +980,13 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
     [authenticatedFetch],
   );
 
+  const handleEditFromDashboard = useCallback((product: AdminProduct) => {
+    setPendingEditProduct(product);
+    setView('products');
+  }, []);
+
+  const clearPendingEdit = useCallback(() => setPendingEditProduct(null), []);
+
   const renderContent = () => {
     switch (view) {
       case 'products':
@@ -672,13 +999,25 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
             onUpdate={handleUpdateProduct}
             onDelete={handleDeleteProduct}
             onRefresh={fetchProducts}
+            externalEditProduct={pendingEditProduct}
+            onClearExternalEdit={clearPendingEdit}
           />
         );
       case 'orders':
         return <OrderManagement />;
       case 'dashboard':
       default:
-        return <DashboardHome productCount={products.length} />;
+        return (
+          <DashboardOverview
+            statsCards={statsCards}
+            overviewData={overviewData}
+            totalRevenue={totalRevenue}
+            recentSales={recentSales}
+            topProducts={topProducts}
+            onEditProduct={handleEditFromDashboard}
+            onDeleteProduct={handleDeleteProduct}
+          />
+        );
     }
   };
 
@@ -686,9 +1025,24 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
     <div className="w-full flex h-full">
       <aside className="w-64 bg-white p-4 flex flex-col shadow-lg flex-shrink-0">
         <nav className="flex-1 space-y-2">
-          <SidebarItem icon={<LayoutDashboard className="w-5 h-5" />} label="Dashboard" active={view === 'dashboard'} onClick={() => setView('dashboard')} />
-          <SidebarItem icon={<Box className="w-5 h-5" />} label="Produk" active={view === 'products'} onClick={() => setView('products')} />
-          <SidebarItem icon={<ClipboardList className="w-5 h-5" />} label="Pesanan" active={view === 'orders'} onClick={() => setView('orders')} />
+          <SidebarItem
+            icon={<LayoutDashboard className="w-5 h-5" />}
+            label="Dashboard"
+            active={view === 'dashboard'}
+            onClick={() => setView('dashboard')}
+          />
+          <SidebarItem
+            icon={<Box className="w-5 h-5" />}
+            label="Produk"
+            active={view === 'products'}
+            onClick={() => setView('products')}
+          />
+          <SidebarItem
+            icon={<ClipboardList className="w-5 h-5" />}
+            label="Pesanan"
+            active={view === 'orders'}
+            onClick={() => setView('orders')}
+          />
         </nav>
         <div className="mt-auto">
           <SidebarItem icon={<LogOut className="w-5 h-5" />} label="Logout" active={false} onClick={onLogout} />

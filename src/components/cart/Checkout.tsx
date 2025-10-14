@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, ArrowLeft, Lock, MapPin, Truck, CreditCard, ShieldCheck } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
-import { deliveryOptions, paymentMethods } from './product';
+import { deliveryOptions, paymentMethods } from '../products/data';
 
-import type { CartItem, Address } from '../types';
+import type { CartItem, Address } from '../../types';
 
 // Address Form Sub-component
 interface AddressFormProps {

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, ShoppingBag } from 'lucide-react';
-import type { User as UserType } from '../types';
+import type { User as UserType } from '../../types';
 
 interface ProfileDropdownProps {
   onLogout: () => void;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowLeft, ShoppingCart } from 'lucide-react';
 
-import type { Product } from '../types';
+import type { Product } from '../../types';
 
 interface ProductDetailProps {
   product: Product;

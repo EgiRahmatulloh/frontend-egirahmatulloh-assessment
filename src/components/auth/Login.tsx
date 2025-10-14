@@ -1,6 +1,6 @@
 import React from 'react';
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import type { User } from '../types';
+import type { User } from '../../types';
 
 interface LoginProps {
   onLoginSuccess: (user: User) => void;

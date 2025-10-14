@@ -1,6 +1,6 @@
 import React from 'react';
 import { Filter, X } from 'lucide-react';
-import type { FilterOptions } from '../types';
+import type { FilterOptions } from '../../types';
 
 interface PriceRange {
   min: number | null;

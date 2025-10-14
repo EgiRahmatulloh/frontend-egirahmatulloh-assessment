@@ -1,20 +1,20 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import Navbar from './components/Navbar';
-import Header from './components/Header';
-import FilterSidebar from './components/FilterSidebar';
-import ProductGrid from './components/ProductGrid';
-import ProductDetail from './components/ProductDetail';
-import Cart from './components/Cart';
-import Checkout from './components/Checkout';
-import Payment from './components/Payment';
-import Confirmation from './components/Confirmation';
-import Login from './components/Login';
-import Register from './components/Register';
-import OrderHistory from './components/OrderHistory';
+import Navbar from './components/layout/Navbar';
+import Header from './components/layout/Header';
+import FilterSidebar from './components/products/FilterSidebar';
+import ProductGrid from './components/products/ProductGrid';
+import ProductDetail from './components/products/ProductDetail';
+import Cart from './components/cart/Cart';
+import Checkout from './components/cart/Checkout';
+import Payment from './components/cart/Payment';
+import Confirmation from './components/cart/Confirmation';
+import Login from './components/auth/Login';
+import Register from './components/auth/Register';
+import OrderHistory from './components/orders/OrderHistory';
 import AdminDashboard from './components/admin/AdminDashboard';
-import Profile from './components/Profile';
-import OrderDetail from './components/OrderDetail';
-import { filterOptions, deliveryOptions } from './components/product';
+import Profile from './components/profile/Profile';
+import OrderDetail from './components/orders/OrderDetail';
+import { filterOptions, deliveryOptions } from './components/products/data';
 
 import type { Product, CartItem, User, Address } from './types';
 

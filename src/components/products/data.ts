@@ -1,6 +1,6 @@
 import { CreditCard, Landmark, Smartphone } from 'lucide-react';
 import React from 'react';
-import type { Product, FilterOptions, Order, User } from '../types';
+import type { Product, FilterOptions, Order, User } from '../../types';
 
 export const initialProducts: Product[] = [
   {

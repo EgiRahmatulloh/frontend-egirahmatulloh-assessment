@@ -51,6 +51,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
             <span className="text-sm text-gray-500">({product.reviewCount} ulasan)</span>
           </div>
           <p className="text-brand-subtext text-base leading-relaxed mb-6">{product.description}</p>
+          {product.stock && product.stock > 0 && (
+            <p className="text-sm text-gray-600 mb-4">Stok: {product.stock}</p>
+          )}
           
           <div className="mt-auto">
             <p className="text-3xl font-extrabold text-indigo-600 mb-5">{formatCurrency(product.price)}</p>

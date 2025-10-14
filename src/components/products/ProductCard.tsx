@@ -1,6 +1,7 @@
 
 import React from 'react';
 import type { Product } from '../../types';
+import { formatCurrency } from '../../utils/currency';
 
 interface ProductCardProps {
   product: Product;
@@ -8,14 +9,6 @@ interface ProductCardProps {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) => {
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
-  
   const renderStars = (rating: number) => {
     const fullStars = Math.floor(rating);
     const halfStar = rating % 1 !== 0;

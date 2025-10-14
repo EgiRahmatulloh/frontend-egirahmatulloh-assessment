@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Truck, PackageCheck, Package, PackageX, Loader } from 'lucide-react';
-
-const formatCurrency = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+import { formatCurrency } from '../../utils/currency';
 
 const statusMap: { [key: string]: { text: string; bg: string; text_color: string; icon: React.ReactNode } } = {
   PROCESSING: { text: 'Diproses', bg: 'bg-blue-100', text_color: 'text-blue-700', icon: <Package className="w-4 h-4 mr-1.5" /> },

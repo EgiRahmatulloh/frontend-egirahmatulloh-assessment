@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, ArrowLeft, Lock, MapPin, Truck, CreditCard, ShieldCheck } from 'lucide-react';
 import CheckoutSteps from './CheckoutSteps';
-import { deliveryOptions, paymentMethods } from '../products/data';
+import { deliveryOptions, paymentMethods } from '../../components/products/data';
 
 import type { CartItem, Address } from '../../types';
+import { formatCurrency } from '../../utils/currency';
 
 // Address Form Sub-component
 interface AddressFormProps {
@@ -88,8 +89,6 @@ const Checkout: React.FC<CheckoutProps> = ({
 }) => {
     
     const [isAddingAddress, setIsAddingAddress] = useState(false);
-
-    const formatCurrency = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 
     const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0), [cartItems]);
     const shippingCost = useMemo(() => deliveryOptions.find(d => d.id === selectedDeliveryId)?.price || 0, [selectedDeliveryId]);

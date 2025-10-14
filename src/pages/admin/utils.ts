@@ -1,12 +1,8 @@
 import type { Order } from '../../types';
 import type { OverviewDatum, RecentSale } from './types';
+import { formatCurrency } from '../../utils/currency';
 
-export const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-  }).format(amount);
+export { formatCurrency };
 
 const monthMap: Record<string, string> = {
   Januari: 'Jan',

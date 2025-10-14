@@ -65,23 +65,27 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
   const handleInputChange =
     (field: keyof ProductFormState) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      if (field === 'image' && event.target instanceof HTMLInputElement && event.target.files) {
+      if (field === 'image') {
+        const input = event.target as HTMLInputElement;
         setFormState(prev => ({
           ...prev,
-          [field]: event.target.files[0] || null,
+          image: input.files?.[0] ?? null,
         }));
-      } else if (field === 'image' && event.target.value === null) {
-        setFormState(prev => ({
-          ...prev,
-          [field]: null,
-        }));
-      } else {
-        setFormState(prev => ({
-          ...prev,
-          [field]: event.target.value,
-        }));
+        return;
       }
+
+      setFormState(prev => ({
+        ...prev,
+        [field]: event.target.value,
+      }));
     };
+
+  const handleClearImage = () => {
+    setFormState(prev => ({
+      ...prev,
+      image: null,
+    }));
+  };
 
   useEffect(() => {
     if (externalEditProduct) {
@@ -264,6 +268,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
         onSubmit={handleSubmit}
         onClose={closeModal}
         onAfterClose={onClearExternalEdit}
+        onClearImage={handleClearImage}
       />
     </div>
   );

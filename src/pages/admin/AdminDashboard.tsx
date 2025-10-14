@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { LayoutDashboard, Box, ClipboardList, LogOut, Package, DollarSign, Users, CreditCard } from 'lucide-react';
-import { initialOrders } from '../products/data';
+import { initialOrders } from '../../components/products/data';
 import type { AdminProduct, Order } from '../../types';
 import AdminSidebar from './AdminSidebar';
 import ProductManagement from './ProductManagement';

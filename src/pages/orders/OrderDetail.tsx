@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowLeft, Package, MapPin, CreditCard, Truck, Check } from 'lucide-react';
-
-const formatCurrency = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+import { formatCurrency } from '../../utils/currency';
 
 const statusMap: { [key: string]: { text: string; bg: string; text_color: string; } } = {
   PROCESSING: { text: 'Diproses', bg: 'bg-blue-100', text_color: 'text-blue-700' },

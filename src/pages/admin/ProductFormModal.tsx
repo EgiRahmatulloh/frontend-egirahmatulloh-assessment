@@ -14,6 +14,7 @@ export interface ProductFormModalProps {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   onClose: () => void;
   onAfterClose?: () => void;
+  onClearImage: () => void;
 }
 
 const ProductFormModal: React.FC<ProductFormModalProps> = ({
@@ -26,6 +27,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
   onSubmit,
   onClose,
   onAfterClose,
+  onClearImage,
 }) => {
   if (!isOpen) {
     return null;
@@ -127,7 +129,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => onFieldChange('image')(e as React.ChangeEvent<HTMLInputElement>)}
+              onChange={onFieldChange('image')}
               className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:outline-none"
             />
             {formState.image && (
@@ -139,7 +141,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 )}
                 <button
                   type="button"
-                  onClick={() => onFieldChange('image')({ target: { value: null } } as React.ChangeEvent<HTMLInputElement>)}
+                  onClick={onClearImage}
                   className="mt-1 text-red-500 text-sm"
                 >
                   Hapus Gambar

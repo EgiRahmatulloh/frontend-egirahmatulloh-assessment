@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { CheckCircle2, ShoppingBag, History } from 'lucide-react';
-import { paymentMethods } from '../products/data';
+import { paymentMethods } from '../../components/products/data';
 import type { Address } from '../../types';
 
 interface ConfirmationProps {

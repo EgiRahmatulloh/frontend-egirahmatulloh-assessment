@@ -1,20 +1,22 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import Navbar from './components/layout/Navbar';
-import Header from './components/layout/Header';
+import Navbar from './layouts/Navbar';
+import Header from './layouts/Header';
 import FilterSidebar from './components/products/FilterSidebar';
 import ProductGrid from './components/products/ProductGrid';
-import ProductDetail from './components/products/ProductDetail';
-import Cart from './components/cart/Cart';
-import Checkout from './components/cart/Checkout';
-import Payment from './components/cart/Payment';
-import Confirmation from './components/cart/Confirmation';
-import Login from './components/auth/Login';
-import Register from './components/auth/Register';
-import OrderHistory from './components/orders/OrderHistory';
-import AdminDashboard from './components/admin/AdminDashboard';
-import Profile from './components/profile/Profile';
-import OrderDetail from './components/orders/OrderDetail';
+import ProductDetail from './pages/products/ProductDetail';
+import Cart from './pages/cart/Cart';
+import Checkout from './pages/cart/Checkout';
+import Payment from './pages/cart/Payment';
+import Confirmation from './pages/cart/Confirmation';
+import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
+import OrderHistory from './pages/orders/OrderHistory';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import Profile from './pages/profile/Profile';
+import OrderDetail from './pages/orders/OrderDetail';
 import { filterOptions, deliveryOptions } from './components/products/data';
+import { useDebouncedValue } from './hooks/useDebouncedValue';
+import { apiFetch, apiFetchWithAuth, parseJson } from './services/apiClient';
 
 import type { Product, CartItem, User, Address } from './types';
 
@@ -36,51 +38,33 @@ const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
 
   const fetchProducts = useCallback(async (query: string = '') => {
     try {
-      const url = query
-        ? `http://localhost:3000/api/products/search?query=${encodeURIComponent(query)}`
-        : 'http://localhost:3000/api/products';
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error('Gagal mengambil data produk dari server');
-      }
-      const data: Product[] = await response.json();
+      const endpoint = query ? `/products/search?query=${encodeURIComponent(query)}` : '/products';
+      const response = await apiFetch(endpoint);
+      const data = await parseJson<Product[]>(response);
       setProducts(data);
     } catch (error) {
-      console.error("Gagal mengambil data produk:", error);
+      console.error('Gagal mengambil data produk:', error);
     }
   }, []);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      fetchProducts(searchQuery);
-    }, 300); // Debounce for 300ms
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [searchQuery, fetchProducts]);
+    fetchProducts(debouncedSearchQuery);
+  }, [debouncedSearchQuery, fetchProducts]);
 
   useEffect(() => {
     const verifyUser = async () => {
       const token = localStorage.getItem('token');
       if (token) {
         try {
-          const response = await fetch('http://localhost:3000/api/auth/me', {
-            headers: {
-              'Authorization': `Bearer ${token}`,
-            },
-          });
-          if (response.ok) {
-            const user = await response.json();
-            setCurrentUser(user);
-            fetchCart(); // Fetch cart after user is verified
-            fetchAddresses();
-          } else {
-            localStorage.removeItem('token');
-          }
+          const response = await apiFetchWithAuth('/auth/me');
+          const user = await parseJson<User>(response);
+          setCurrentUser(user);
+          fetchCart(); // Fetch cart after user is verified
+          fetchAddresses();
         } catch (error) {
           console.error('Session verification failed:', error);
           localStorage.removeItem('token');
@@ -96,15 +80,9 @@ const App: React.FC = () => {
     if (!token) return; // No user logged in
 
     try {
-      const response = await fetch('http://localhost:3000/api/cart', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      if (response.ok) {
-        const cartData = await response.json();
-        setCart(cartData);
-      }
+      const response = await apiFetchWithAuth('/cart');
+      const cartData = await parseJson<CartItem[]>(response);
+      setCart(cartData);
     } catch (error) {
       console.error('Failed to fetch cart:', error);
     }
@@ -115,15 +93,9 @@ const App: React.FC = () => {
     if (!token) return;
 
     try {
-      const response = await fetch('http://localhost:3000/api/addresses', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      if (response.ok) {
-        const addressData = await response.json();
-        setAddresses(addressData);
-      }
+      const response = await apiFetchWithAuth('/addresses');
+      const addressData = await parseJson<Address[]>(response);
+      setAddresses(addressData);
     } catch (error) {
       console.error('Failed to fetch addresses:', error);
     }
@@ -187,21 +159,28 @@ const App: React.FC = () => {
     setView('list');
   };
 
-  const handleAddToCart = async (productToAdd: Product) => {
+  const addProductToCart = async (
+    productToAdd: Product,
+    options: { showAlert?: boolean } = {},
+  ): Promise<boolean> => {
+    const { showAlert = false } = options;
+
     if (!currentUser) {
       setView('login');
-      return;
+      return false;
     }
 
     const token = localStorage.getItem('token');
-    if (!token) return; // Should not happen if currentUser exists
+    if (!token) {
+      setView('login');
+      return false;
+    }
 
     try {
-      const response = await fetch('http://localhost:3000/api/cart/items', {
+      const response = await apiFetchWithAuth('/cart/items', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ productId: productToAdd.id, quantity: 1 }),
       });
@@ -209,13 +188,35 @@ const App: React.FC = () => {
       if (response.ok) {
         const updatedCart = await response.json();
         setCart(updatedCart);
-        alert(`${productToAdd.name} berhasil ditambahkan ke keranjang!`);
-      } else {
+        if (showAlert) {
+          alert(`${productToAdd.name} berhasil ditambahkan ke keranjang!`);
+        }
+        return true;
+      }
+
+      if (showAlert) {
         alert('Gagal menambahkan produk ke keranjang.');
       }
     } catch (error) {
       console.error('Failed to add to cart:', error);
-      alert('Terjadi kesalahan saat menambahkan ke keranjang.');
+      if (showAlert) {
+        alert('Terjadi kesalahan saat menambahkan ke keranjang.');
+      }
+    }
+
+    return false;
+  };
+
+  const handleAddToCart = async (productToAdd: Product) => {
+    await addProductToCart(productToAdd, { showAlert: true });
+  };
+
+  const handleBuyNow = async (productToAdd: Product) => {
+    const success = await addProductToCart(productToAdd);
+    if (success) {
+      setSelectedProduct(null);
+      setView('checkout');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -227,24 +228,23 @@ const App: React.FC = () => {
     const token = localStorage.getItem('token');
     if (!token) return;
 
-    try {
-      const response = await fetch(`http://localhost:3000/api/cart/items/${itemId}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify({ quantity }),
+      try {
+        const response = await apiFetchWithAuth(`/cart/items/${itemId}`,
+          {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ quantity }),
+          }
+        );
+        if (response.ok) {
+          const updatedCart = await response.json();
+          setCart(updatedCart);
+        } else {
+          alert('Gagal memperbarui kuantitas produk.');
         }
-      );
-      if (response.ok) {
-        const updatedCart = await response.json();
-        setCart(updatedCart);
-      } else {
-        alert('Gagal memperbarui kuantitas produk.');
-      }
-    } catch (error) {
+      } catch (error) {
       console.error('Failed to update cart quantity:', error);
     }
   };
@@ -254,12 +254,9 @@ const App: React.FC = () => {
     if (!token) return;
 
     try {
-      const response = await fetch(`http://localhost:3000/api/cart/items/${itemId}`,
+      const response = await apiFetchWithAuth(`/cart/items/${itemId}`,
         {
           method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
         }
       );
       if (response.ok) {
@@ -303,11 +300,10 @@ const App: React.FC = () => {
     if (!token) return;
 
     try {
-      const response = await fetch('http://localhost:3000/api/addresses', {
+      const response = await apiFetchWithAuth('/addresses', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(addressData),
       });
@@ -328,11 +324,10 @@ const App: React.FC = () => {
     if (!token) return;
 
     try {
-      const response = await fetch(`http://localhost:3000/api/addresses/${addressId}`, {
+      const response = await apiFetchWithAuth(`/addresses/${addressId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(addressData),
       });
@@ -354,11 +349,8 @@ const App: React.FC = () => {
     if (!window.confirm('Apakah Anda yakin ingin menghapus alamat ini?')) return;
 
     try {
-      const response = await fetch(`http://localhost:3000/api/addresses/${addressId}`, {
+      const response = await apiFetchWithAuth(`/addresses/${addressId}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
       });
 
       if (response.ok) {
@@ -391,11 +383,10 @@ const App: React.FC = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:3000/api/orders', {
+      const response = await apiFetchWithAuth('/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ selectedAddressId, selectedDeliveryId }),
       });
@@ -460,7 +451,14 @@ const App: React.FC = () => {
       case 'register':
         return <Register onRegisterSuccess={handleRegisterSuccess} onSwitchToLogin={handleSwitchToLogin} onBackToHome={handleBackToList} />;
       case 'detail':
-        return selectedProduct ? <ProductDetail product={selectedProduct} onBack={handleBackToList} onAddToCart={handleAddToCart} /> : null;
+        return selectedProduct ? (
+          <ProductDetail
+            product={selectedProduct}
+            onBack={handleBackToList}
+            onAddToCart={handleAddToCart}
+            onBuyNow={handleBuyNow}
+          />
+        ) : null;
       case 'cart':
         return <Cart 
                   cartItems={cart} 

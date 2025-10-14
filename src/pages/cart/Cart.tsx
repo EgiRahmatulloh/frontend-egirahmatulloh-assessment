@@ -4,6 +4,7 @@ import CheckoutSteps from './CheckoutSteps';
 
 // From ProductDetail.tsx
 import type { CartItem } from '../../types';
+import { formatCurrency } from '../../utils/currency';
 
 interface CartProps {
   cartItems: CartItem[];
@@ -16,14 +17,6 @@ interface CartProps {
 const Cart: React.FC<CartProps> = ({ cartItems, onUpdateQuantity, onRemoveItem, onBackToShopping, onGoToCheckout }) => {
   const [promoCode, setPromoCode] = useState('');
   const [discount, setDiscount] = useState(0);
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const handleQuantityChange = (itemId: string, quantity: number) => {
     onUpdateQuantity(itemId, quantity);

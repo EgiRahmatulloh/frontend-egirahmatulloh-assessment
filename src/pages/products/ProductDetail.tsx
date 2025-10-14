@@ -2,22 +2,16 @@ import React from 'react';
 import { ArrowLeft, ShoppingCart } from 'lucide-react';
 
 import type { Product } from '../../types';
+import { formatCurrency } from '../../utils/currency';
 
 interface ProductDetailProps {
   product: Product;
   onBack: () => void;
-  onAddToCart: (product: Product) => void;
+  onAddToCart: (product: Product) => void | Promise<void>;
+  onBuyNow: (product: Product) => void | Promise<void>;
 }
 
-const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToCart }) => {
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
-  
+const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToCart, onBuyNow }) => {
   const renderStars = (rating: number) => {
     const fullStars = Math.floor(rating);
     const halfStar = rating % 1 !== 0;
@@ -68,7 +62,11 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
                 <ShoppingCart className="w-5 h-5" />
                 <span>Tambah ke Keranjang</span>
               </button>
-              <button className="flex-1 bg-transparent border-2 border-indigo-600 text-indigo-600 font-semibold py-3 px-6 rounded-lg hover:bg-indigo-50 transition-all duration-300">
+              <button
+                type="button"
+                onClick={() => onBuyNow(product)}
+                className="flex-1 bg-transparent border-2 border-indigo-600 text-indigo-600 font-semibold py-3 px-6 rounded-lg hover:bg-indigo-50 transition-all duration-300"
+              >
                 Beli Sekarang
               </button>
             </div>

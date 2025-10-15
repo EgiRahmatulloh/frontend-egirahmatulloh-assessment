@@ -53,20 +53,29 @@ const App: React.FC = () => {
   const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
   const [resetToken, setResetToken] = useState<string | null>(null);
 
-  const fetchProducts = useCallback(async (query: string = '') => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(8); // Adjust as needed for product grid
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+
+  const fetchProducts = useCallback(async (page: number, limit: number, query: string = '') => {
     try {
-      const endpoint = query ? `/products/search?query=${encodeURIComponent(query)}` : '/products';
+      const searchParam = query ? `&query=${encodeURIComponent(query)}` : '';
+      const endpoint = `/products?page=${page}&limit=${limit}${searchParam}`;
       const response = await apiFetch(endpoint);
-      const data = await parseJson<Product[]>(response);
-      setProducts(data);
+      const data = await parseJson<{ products: Product[]; totalProducts: number; totalPages: number; currentPage: number }>(response);
+      setProducts(data.products);
+      setTotalProducts(data.totalProducts);
+      setTotalPages(data.totalPages);
+      setCurrentPage(data.currentPage);
     } catch (error) {
       console.error('Gagal mengambil data produk:', error);
     }
   }, []);
 
   useEffect(() => {
-    fetchProducts(debouncedSearchQuery);
-  }, [debouncedSearchQuery, fetchProducts]);
+    fetchProducts(currentPage, pageSize, debouncedSearchQuery);
+  }, [debouncedSearchQuery, fetchProducts, currentPage, pageSize]);
 
   useEffect(() => {
     const verifyUser = async () => {
@@ -549,9 +558,37 @@ const App: React.FC = () => {
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
+    setCurrentPage(1); // Reset to first page on new search
   };
 
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const handlePageChange = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+      window.scrollTo(0, 0); // Scroll to top on page change
+    }
+  };
+
+  const renderPaginationButtons = () => {
+    const buttons = [];
+    for (let i = 1; i <= totalPages; i++) {
+      buttons.push(
+        <button
+          key={i}
+          onClick={() => handlePageChange(i)}
+          className={`px-3 py-1 rounded-md text-sm font-medium ${
+            currentPage === i
+              ? 'bg-indigo-600 text-white'
+              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+          }`}
+        >
+          {i}
+        </button>
+      );
+    }
+    return buttons;
+  };
 
   const renderContent = () => {
     switch (view) {
@@ -644,6 +681,25 @@ const App: React.FC = () => {
               onOpenFilters={() => setIsSidebarOpen(true)}
               onProductSelect={handleProductSelect}
             />
+            {totalPages > 1 && (
+              <div className="flex justify-center items-center space-x-2 py-4 mt-4">
+                <button
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="px-4 py-2 rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Sebelumnya
+                </button>
+                {renderPaginationButtons()}
+                <button
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="px-4 py-2 rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Berikutnya
+                </button>
+              </div>
+            )}
           </>
         );
     }

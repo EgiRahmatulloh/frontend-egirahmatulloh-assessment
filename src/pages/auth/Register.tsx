@@ -1,5 +1,6 @@
 import React from 'react';
 import { User, Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { apiFetch } from '../../services/apiClient';
 
 interface RegisterProps {
   onRegisterSuccess: () => void;
@@ -23,7 +24,7 @@ const Register: React.FC<RegisterProps> = ({ onRegisterSuccess, onSwitchToLogin,
     }
 
     try {
-      const response = await fetch('http://localhost:3000/api/auth/register', {
+      const response = await apiFetch('/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

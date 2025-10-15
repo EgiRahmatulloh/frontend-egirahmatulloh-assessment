@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, Eye, EyeOff } from 'lucide-react';
+import { apiFetch } from '../../services/apiClient';
 
 interface ResetPasswordProps {
   token: string;
@@ -28,7 +29,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, onResetSuccess }) 
     setMessage('');
 
     try {
-      const response = await fetch(`http://localhost:3000/api/auth/reset-password/${token}`, {
+      const response = await apiFetch(`/auth/reset-password/${token}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),

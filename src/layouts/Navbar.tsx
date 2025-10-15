@@ -21,9 +21,9 @@ interface NavbarProps {
 
 
 
-const NavItem: React.FC<{ children: React.ReactNode; active?: boolean }> = ({ children, active }) => (
+const NavItem: React.FC<{ children: React.ReactNode; active?: boolean; onClick?: () => void }> = ({ children, active, onClick }) => (
 
-  <div className="relative cursor-pointer">
+  <div className="relative cursor-pointer" onClick={onClick}>
 
     <span className={`block lg:inline text-base font-medium transition-colors p-3 lg:p-0 rounded-md hover:bg-gray-100 lg:hover:bg-transparent ${active ? 'text-indigo-600' : 'text-gray-500 hover:text-indigo-600'}`}>
 
@@ -75,7 +75,7 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser,
 
     <nav className="bg-white px-4 sm:px-10 py-3 flex justify-between items-center shadow-md relative z-20">
 
-      <div className="text-2xl font-bold text-indigo-600 flex items-center gap-2">
+      <div className="text-2xl font-bold text-indigo-600 flex items-center gap-2 cursor-pointer" onClick={() => window.location.href = '/'}>
 
         <ShoppingBag className="w-6 h-6" />
 
@@ -85,16 +85,15 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser,
 
       <div className="hidden lg:flex gap-6 items-center">
 
-        {navLinks.map((link, index) => (
-
-          <NavItem key={link} active={index === 0}>
-
-            {link}
-
-          </NavItem>
-
-        ))}
-
+                                   {navLinks.map((link, index) => (
+                           
+                                     <NavItem key={link} active={index === 0} onClick={link === 'Beranda' ? () => window.location.href = '/' : undefined}>
+                           
+                                       {link}
+                           
+                                     </NavItem>
+                           
+                                   ))}
       </div>
 
       <div className="flex gap-4 items-center">
@@ -134,12 +133,15 @@ const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser,
       {isMenuOpen && (
           <div className="lg:hidden absolute top-full left-0 w-full bg-white shadow-lg z-20 animate-fade-in-down">
               <div className="flex flex-col p-4 gap-2">
-                   {navLinks.map((link, index) => (
-                      <NavItem key={link} active={index === 0}>
-                          {link}
-                      </NavItem>
-                  ))}
-                   <div className="border-t my-2"></div>
+                           {navLinks.map((link, index) => (
+                   
+                             <NavItem key={link} active={index === 0} onClick={link === 'Beranda' ? () => window.location.href = '/' : undefined}>
+                   
+                               {link}
+                   
+                             </NavItem>
+                   
+                           ))}                   <div className="border-t my-2"></div>
                    <div className="flex justify-center gap-4 py-2">
 
                       {currentUser ? (

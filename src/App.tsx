@@ -22,6 +22,10 @@ import {
   requestOrderPaymentIntent,
   fetchOrderById,
 } from './services/orderApi';
+import {
+  subscribeToInventoryUpdates,
+  type InventoryUpdatePayload,
+} from './services/inventoryUpdates';
 
 import type { Product, CartItem, User, Address, Order } from './types';
 import type { OrderPaymentSession } from './services/orderApi';
@@ -80,6 +84,70 @@ const App: React.FC = () => {
 
     verifyUser();
   }, []);
+
+  useEffect(() => {
+    if (currentUser?.role === 'ADMIN') {
+      return undefined;
+    }
+
+    const unsubscribe = subscribeToInventoryUpdates((update: InventoryUpdatePayload) => {
+      setProducts(prevProducts => {
+        const index = prevProducts.findIndex(product => product.id === update.productId);
+        if (index === -1) {
+          return prevProducts;
+        }
+
+        if (update.deleted) {
+          return prevProducts.filter(product => product.id !== update.productId);
+        }
+
+        const existing = prevProducts[index];
+        if (existing.stock === update.stock) {
+          return prevProducts;
+        }
+
+        const nextProducts = [...prevProducts];
+        nextProducts[index] = { ...existing, stock: update.stock };
+        return nextProducts;
+      });
+
+      setSelectedProduct(prevSelected => {
+        if (!prevSelected || prevSelected.id !== update.productId) {
+          return prevSelected;
+        }
+
+        if (update.deleted) {
+          return null;
+        }
+
+        return { ...prevSelected, stock: update.stock };
+      });
+
+      setCart(prevCart => {
+        const cartIndex = prevCart.findIndex(item => item.id === update.productId);
+        if (cartIndex === -1) {
+          return prevCart;
+        }
+
+        if (update.deleted) {
+          return prevCart.filter(item => item.id !== update.productId);
+        }
+
+        const existingItem = prevCart[cartIndex];
+        if (existingItem.stock === update.stock) {
+          return prevCart;
+        }
+
+        const nextCart = [...prevCart];
+        nextCart[cartIndex] = { ...existingItem, stock: update.stock };
+        return nextCart;
+      });
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [currentUser?.role]);
 
   const fetchCart = async () => {
     const token = localStorage.getItem('token');

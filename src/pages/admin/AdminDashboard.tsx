@@ -7,6 +7,10 @@ import DashboardOverview from './DashboardOverview';
 import OrderManagement from './OrderManagement';
 import { buildOverviewData, buildRecentSales } from './utils';
 import type { ProductPayload, StatsCard } from './types';
+import {
+  subscribeToInventoryUpdates,
+  type InventoryUpdatePayload,
+} from '../../services/inventoryUpdates';
 
 type AdminView = 'dashboard' | 'products' | 'orders';
 
@@ -124,6 +128,38 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToInventoryUpdates((update: InventoryUpdatePayload) => {
+      setProducts(prevProducts => {
+        const index = prevProducts.findIndex(product => product.id === update.productId);
+        if (index === -1) {
+          return prevProducts;
+        }
+
+        if (update.deleted) {
+          return prevProducts.filter(product => product.id !== update.productId);
+        }
+
+        const existing = prevProducts[index];
+        if (existing.stock === update.stock) {
+          return prevProducts;
+        }
+
+        const nextProducts = [...prevProducts];
+        nextProducts[index] = { ...existing, stock: update.stock };
+        return nextProducts;
+      });
+
+      setPendingEditProduct(prev =>
+        prev && prev.id === update.productId ? { ...prev, stock: update.stock } : prev,
+      );
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   const handleCreateProduct = useCallback(
     async (payload: ProductPayload | FormData) => {

@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
 import type { Order } from '../types';
+import { API_BASE_URL } from './apiClient';
 
 export type OrderEventType =
   | 'ORDER_CREATED'
@@ -16,7 +17,7 @@ export interface OrderRealtimeEvent {
 type OrderListener = (event: OrderRealtimeEvent) => void;
 type FallbackHandler = () => void | Promise<void>;
 
-const ORDER_SOCKET_ENDPOINT = 'http://localhost:3000/orders';
+const ORDER_SOCKET_ENDPOINT = API_BASE_URL.replace('/api', '') + '/orders';
 const FALLBACK_INTERVAL_MS = 15000;
 
 const listeners = new Set<OrderListener>();
@@ -86,7 +87,8 @@ const ensureSocket = () => {
 
   isConnecting = true;
 
-  socket = io(ORDER_SOCKET_ENDPOINT, {
+  socket = io(API_BASE_URL.replace('/api', ''), {
+    path: '/orders',
     transports: ['websocket', 'polling'],
     auth: { token },
   });

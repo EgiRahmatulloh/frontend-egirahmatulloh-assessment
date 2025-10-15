@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://backend-egirahmatulloh-assessment.vercel.app/api';
+export const API_BASE_URL = 'http://localhost:3000/api';
 
 const buildUrl = (path: string) => (path.startsWith('http') ? path : `${API_BASE_URL}${path}`);
 

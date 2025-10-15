@@ -24,7 +24,7 @@ const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onEditProduct,
   onDeleteProduct,
 }) => (
-  <div className="flex flex-col gap-6">
+  <div className="grid gap-6 min-h-full">
     <div className="flex flex-col gap-y-2">
       <h2 className="text-3xl font-bold text-brand-text">Dashboard</h2>
       <p className="text-brand-subtext">Pantau performa toko Anda dengan ringkasan metrik penting.</p>

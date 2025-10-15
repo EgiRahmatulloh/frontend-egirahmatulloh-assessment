@@ -4,156 +4,160 @@ import ProfileDropdown from '../pages/profile/ProfileDropdown';
 import type { User as UserType } from '../types';
 
 interface NavbarProps {
-
   cartItemCount: number;
-
   onShowCart: () => void;
-
   currentUser: UserType | null;
-
   onAuthClick: () => void;
-
   onShowOrders: () => void;
-
   onShowProfile: () => void;
-
 }
 
+const navLinks = [
+  { label: 'Home', onClick: () => window.location.href = '/' },
+  { label: 'Tentang' },
+  { label: 'Kontak' },
+];
 
-
-const NavItem: React.FC<{ children: React.ReactNode; active?: boolean; onClick?: () => void }> = ({ children, active, onClick }) => (
-
-  <div className="relative cursor-pointer" onClick={onClick}>
-
-    <span className={`block lg:inline text-base font-medium transition-colors p-3 lg:p-0 rounded-md hover:bg-gray-100 lg:hover:bg-transparent ${active ? 'text-indigo-600' : 'text-gray-500 hover:text-indigo-600'}`}>
-
-      {children}
-
-    </span>
-
-    {active && <div className="absolute -bottom-3 left-0 w-full h-[3px] bg-indigo-600 rounded-full hidden lg:block" />} 
-
-  </div>
-
+const NavIconButton: React.FC<{ children: React.ReactNode; badge?: number; onClick?: () => void; ariaLabel: string }> = ({ children, badge, onClick, ariaLabel }) => (
+  <button
+    type="button"
+    aria-label={ariaLabel}
+    onClick={onClick}
+    className="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-slate-600 transition-all hover:border-indigo-500 hover:text-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+  >
+    {children}
+    {badge ? (
+      <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
+        {badge}
+      </span>
+    ) : null}
+  </button>
 );
-
-
-
-const NavIconButton: React.FC<{ children: React.ReactNode; badge?: number, onClick?: () => void }> = ({ children, badge, onClick }) => (
-
-    <div onClick={onClick} className="relative w-10 h-10 rounded-full bg-gray-100 flex justify-center items-center cursor-pointer transition-colors hover:bg-indigo-100">
-
-        {children}
-
-        {badge ? (
-
-            <div className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-[18px] h-[18px] rounded-full flex justify-center items-center">
-
-                {badge}
-
-            </div>
-
-        ) : null}
-
-    </div>
-
-);
-
-
-
-
 
 const Navbar: React.FC<NavbarProps> = ({ cartItemCount, onShowCart, currentUser, onAuthClick, onShowOrders, onShowProfile }) => {
-
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const navLinks = ['Beranda', 'Tentang Kami', 'Kontak'];
-
-
+  const handleNavClick = (action?: () => void) => {
+    if (action) {
+      action();
+    }
+  };
 
   return (
-
-    <nav className="bg-white px-4 sm:px-10 py-3 flex justify-between items-center shadow-md relative z-20">
-
-      <div className="text-2xl font-bold text-indigo-600 flex items-center gap-2 cursor-pointer" onClick={() => window.location.href = '/'}>
-
-        <ShoppingBag className="w-6 h-6" />
-
-        <span>{currentUser?.role === 'ADMIN' ? 'ShopKu Admin' : 'ShopKu'}</span>
-
-      </div>
-
-      <div className="hidden lg:flex gap-6 items-center">
-
-                                   {navLinks.map((link, index) => (
-                           
-                                     <NavItem key={link} active={index === 0} onClick={link === 'Beranda' ? () => window.location.href = '/' : undefined}>
-                           
-                                       {link}
-                           
-                                     </NavItem>
-                           
-                                   ))}
-      </div>
-
-      <div className="flex gap-4 items-center">
-
-        <div className="hidden lg:flex gap-4 items-center">
-
-
-
-            {currentUser ? (
-
-              <ProfileDropdown currentUser={currentUser} onLogout={onAuthClick} onShowOrders={onShowOrders} onShowProfile={onShowProfile} />
-
-            ) : (
-
-              <NavIconButton onClick={onAuthClick} aria-label="Login">
-
-                <User className="w-5 h-5 text-brand-subtext" />
-
-              </NavIconButton>
-
-            )}
-
-
+    <nav className="py-3">
+      <div className="flex items-center justify-between gap-4 py-1">
+        <div className="flex items-center gap-6">
+          <button
+            type="button"
+            onClick={() => window.location.href = '/'}
+            className="flex items-center gap-3 text-2xl font-bold tracking-tight text-slate-900 transition-colors hover:text-indigo-600 focus:outline-none"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white">
+              <ShoppingBag className="h-5 w-5" />
+            </span>
+            <span>{currentUser?.role === 'ADMIN' ? 'ShopKu Admin' : 'ShopKu'}</span>
+          </button>
         </div>
-        {currentUser?.role !== 'ADMIN' && (
-          <NavIconButton badge={cartItemCount > 0 ? cartItemCount : undefined} onClick={onShowCart}>
-              <ShoppingCart className="w-5 h-5 text-brand-subtext" />
-          </NavIconButton>
-        )}
-        <div className="lg:hidden">
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-brand-text p-1">
-                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+
+        <div className="hidden items-center gap-6 text-sm font-semibold lg:flex">
+          {navLinks.map(({ label, onClick }, index) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => handleNavClick(onClick)}
+              className={`transition-colors ${index === 0 ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600'}`}
+            >
+              {label}
             </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-3 lg:flex">
+            {currentUser ? (
+              <ProfileDropdown
+                currentUser={currentUser}
+                onLogout={onAuthClick}
+                onShowOrders={onShowOrders}
+                onShowProfile={onShowProfile}
+              />
+            ) : (
+              <NavIconButton onClick={onAuthClick} ariaLabel="Masuk">
+                <User className="h-5 w-5" />
+              </NavIconButton>
+            )}
+          </div>
+
+          {currentUser?.role !== 'ADMIN' && (
+            <NavIconButton
+              badge={cartItemCount > 0 ? cartItemCount : undefined}
+              onClick={onShowCart}
+              ariaLabel="Keranjang Belanja"
+            >
+              <ShoppingCart className="h-5 w-5" />
+            </NavIconButton>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="rounded-full border border-gray-200 p-2 text-slate-700 transition-colors hover:border-indigo-500 hover:text-indigo-500 lg:hidden"
+            aria-label="Buka navigasi seluler"
+          >
+            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
       {isMenuOpen && (
-          <div className="lg:hidden absolute top-full left-0 w-full bg-white shadow-lg z-20 animate-fade-in-down">
-              <div className="flex flex-col p-4 gap-2">
-                           {navLinks.map((link, index) => (
-                   
-                             <NavItem key={link} active={index === 0} onClick={link === 'Beranda' ? () => window.location.href = '/' : undefined}>
-                   
-                               {link}
-                   
-                             </NavItem>
-                   
-                           ))}                   <div className="border-t my-2"></div>
-                   <div className="flex justify-center gap-4 py-2">
-
-                      {currentUser ? (
-                        <ProfileDropdown currentUser={currentUser} onLogout={() => { onAuthClick(); setIsMenuOpen(false); }} onShowOrders={() => { onShowOrders(); setIsMenuOpen(false); }} onShowProfile={() => { onShowProfile(); setIsMenuOpen(false); }} />
-                      ) : (
-                        <NavIconButton onClick={() => { onAuthClick(); setIsMenuOpen(false); }} aria-label="Login">
-                          <User className="w-5 h-5 text-brand-subtext" />
-                        </NavIconButton>
-                      )}
-                   </div>
-              </div>
+        <div className="mt-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-xl lg:hidden">
+          <div className="flex flex-col gap-3">
+            {navLinks.map(({ label, onClick }, index) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => {
+                  handleNavClick(onClick);
+                  setIsMenuOpen(false);
+                }}
+                className={`rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${index === 0 ? 'text-indigo-600' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-600'}`}
+              >
+                {label}
+              </button>
+            ))}
+            <div className="border-t border-gray-100 pt-4">
+              {currentUser ? (
+                <ProfileDropdown
+                  currentUser={currentUser}
+                  onLogout={() => {
+                    onAuthClick();
+                    setIsMenuOpen(false);
+                  }}
+                  onShowOrders={() => {
+                    onShowOrders();
+                    setIsMenuOpen(false);
+                  }}
+                  onShowProfile={() => {
+                    onShowProfile();
+                    setIsMenuOpen(false);
+                  }}
+                />
+              ) : (
+                <div className="flex justify-start">
+                  <NavIconButton
+                    onClick={() => {
+                      onAuthClick();
+                      setIsMenuOpen(false);
+                    }}
+                    ariaLabel="Masuk"
+                  >
+                    <User className="h-5 w-5" />
+                  </NavIconButton>
+                </div>
+              )}
+            </div>
           </div>
+        </div>
       )}
     </nav>
   );

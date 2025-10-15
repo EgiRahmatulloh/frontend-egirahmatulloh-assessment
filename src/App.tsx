@@ -651,23 +651,32 @@ const App: React.FC = () => {
 
   const noScrollViews = ['login', 'register', 'confirmation', 'forgotPassword', 'resetPassword'];
   const isNoScrollView = noScrollViews.includes(view);
+  const hideNavbarViews = ['login', 'register', 'forgotPassword', 'resetPassword'];
+  const hideHeaderViews = ['checkout', 'payment', 'confirmation', 'login', 'register', 'forgotPassword', 'resetPassword'];
+  const hideNavbar = hideNavbarViews.includes(view);
+  const hideHeader = hideHeaderViews.includes(view);
+  const containerSpacing = hideHeader ? 'pt-8 pb-12' : 'pt-10 pb-16';
+  const containerBase = `max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 ${containerSpacing}`;
+  const contentWrapperClass =
+    view === 'list'
+      ? 'mt-8 flex flex-col lg:flex-row gap-8 items-start w-full'
+      : isNoScrollView
+        ? 'flex-1 flex items-center justify-center w-full'
+        : 'mt-8 w-full';
   
   if (currentUser?.role === 'ADMIN') {
     return (
-      <div className="h-screen bg-gray-50 font-sans text-brand-text">
+      <div className="min-h-screen bg-neutral-50 text-slate-900">
         <AdminDashboard onLogout={handleLogout} />
       </div>
     );
   }
 
   return (
-    <div className={`bg-gray-50 font-sans text-brand-text ${isNoScrollView ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
-      <main className={`w-full bg-gradient-to-br from-gray-100 to-gray-200 relative ${isNoScrollView ? 'h-full' : 'min-h-screen overflow-hidden'}`}>
-        <div className="absolute w-[400px] h-[400px] lg:w-[600px] lg:h-[600px] bg-blue-200 rounded-full -top-48 -left-48 filter blur-3xl z-0 opacity-40"></div>
-        <div className="absolute w-[350px] h-[350px] lg:w-[500px] lg:h-[500px] bg-indigo-200 rounded-full -bottom-24 -right-24 filter blur-3xl z-0 opacity-20"></div>
-        
-        <div className={`relative z-10 flex flex-col ${isNoScrollView ? 'h-full' : 'h-screen'}`}>
-          {!['login', 'register', 'forgotPassword', 'resetPassword'].includes(view) && (
+    <div className={`bg-neutral-50 text-slate-900 ${isNoScrollView ? 'h-screen overflow-hidden flex flex-col' : 'min-h-screen'}`}>
+      {!hideNavbar && (
+        <header className="bg-white border-b border-gray-100 shadow-sm">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <Navbar 
               cartItemCount={view === 'confirmation' ? 0 : cartItemCount} 
               onShowCart={handleShowCart}
@@ -676,10 +685,14 @@ const App: React.FC = () => {
               onShowOrders={handleShowOrderHistory}
               onShowProfile={handleShowProfile}
             />
-          )}
-          <div className={`flex-1 ${noScrollViews.includes(view) ? 'overflow-y-hidden' : 'overflow-y-auto'}`}>
-            {!['checkout', 'payment', 'confirmation', 'login', 'register', 'forgotPassword', 'resetPassword'].includes(view) && <Header onSearch={handleSearch} />}
-            <div className={`flex flex-col lg:flex-row gap-5 ${!['login', 'register', 'forgotPassword', 'resetPassword'].includes(view) ? 'px-4 sm:px-6 lg:px-10 pb-10' : ''} ${isNoScrollView ? 'h-full' : ''}`}>
+          </div>
+        </header>
+      )}
+      <main className={`flex-1 ${isNoScrollView ? 'overflow-hidden' : ''}`}>
+        <div className={`${isNoScrollView ? 'h-full flex flex-col' : ''}`}>
+          <div className={`${containerBase} ${isNoScrollView ? 'flex-1 flex flex-col' : ''}`}>
+            {!hideHeader && <Header onSearch={handleSearch} />}
+            <div className={contentWrapperClass}>
               {renderContent()}
             </div>
           </div>

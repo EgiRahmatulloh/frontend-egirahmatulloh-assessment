@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import type { Order } from '../../types';
 import { formatCurrency } from './utils';
 import { apiFetchWithAuth, parseJson } from '../../services/apiClient';
+import {
+  subscribeToOrderUpdates,
+  type OrderRealtimeEvent,
+} from '../../services/orderUpdates';
 
 const statusStyles: Record<string, string> = {
   Diproses: 'bg-blue-100 text-blue-700',
@@ -16,27 +20,86 @@ const statusStyles: Record<string, string> = {
   CANCELLED: 'bg-red-100 text-red-700',
 };
 
+const getTimestamp = (value?: string) => {
+  if (!value) {
+    return 0;
+  }
+
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? 0 : time;
+};
+
+const sortOrdersByCreatedAt = (collection: Order[]) =>
+  [...collection].sort((left, right) => getTimestamp(right.createdAt) - getTimestamp(left.createdAt));
+
 const OrderManagement: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async (withLoader = true) => {
     try {
-      setLoading(true);
+      if (withLoader) {
+        setLoading(true);
+      }
       const response = await apiFetchWithAuth('/orders/all');
       const data = await parseJson<Order[]>(response);
-      setOrders(data);
+      setOrders(sortOrdersByCreatedAt(data));
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengambil pesanan');
     } finally {
-      setLoading(false);
+      if (withLoader) {
+        setLoading(false);
+      }
     }
-  };
+  }, []);
+
+  const handleRealtimeEvent = useCallback((event: OrderRealtimeEvent) => {
+    if (!event?.order || !event.order.id) {
+      return;
+    }
+
+    const normalizedOrder = { ...event.order } as Order;
+
+    setOrders(prev => {
+      if (event.type === 'ORDER_DELETED') {
+        return prev.filter(order => order.id !== event.order.id);
+      }
+
+      const existingIndex = prev.findIndex(order => order.id === event.order.id);
+
+      if (existingIndex === -1) {
+        return sortOrdersByCreatedAt([normalizedOrder, ...prev]);
+      }
+
+      const next = [...prev];
+      next[existingIndex] = { ...next[existingIndex], ...event.order };
+      return sortOrdersByCreatedAt(next);
+    });
+
+    setLoading(false);
+    setError(null);
+  }, []);
 
   useEffect(() => {
-    fetchOrders();
-  }, []);
+    let active = true;
+
+    fetchOrders(true);
+
+    const unsubscribe = subscribeToOrderUpdates(handleRealtimeEvent, {
+      onFallbackPoll: () => {
+        if (active) {
+          void fetchOrders(false);
+        }
+      },
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [fetchOrders, handleRealtimeEvent]);
 
   const handleStatusChange = async (orderId: string, newStatus: string) => {
     try {
@@ -57,6 +120,7 @@ const OrderManagement: React.FC = () => {
       setOrders(prevOrders =>
         prevOrders.map(order => (order.id === orderId ? updatedOrder : order))
       );
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memperbarui status pesanan');
     }

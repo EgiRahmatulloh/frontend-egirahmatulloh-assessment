@@ -72,6 +72,7 @@ export interface OrderPayment {
 
 export interface Order {
   id: string;
+  buyerId?: string;
   createdAt: string;
   orderStatus: OrderStatus;
   totalPrice: number;

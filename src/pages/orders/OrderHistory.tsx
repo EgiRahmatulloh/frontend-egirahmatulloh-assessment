@@ -3,6 +3,10 @@ import { Truck, PackageCheck, Package, PackageX, Loader, Navigation } from 'luci
 import { formatCurrency } from '../../utils/currency';
 import { apiFetchWithAuth, parseJson } from '../../services/apiClient';
 import type { Order, OrderStatus } from '../../types';
+import {
+  subscribeToOrderUpdates,
+  type OrderRealtimeEvent,
+} from '../../services/orderUpdates';
 
 const statusMap: Record<OrderStatus, { text: string; bg: string; text_color: string; icon: React.ReactNode }> = {
   PROCESSING: { text: 'Diproses', bg: 'bg-blue-100', text_color: 'text-blue-700', icon: <Package className="w-4 h-4 mr-1.5" /> },
@@ -30,28 +34,84 @@ const OrderHistory: React.FC<{ onShowDetail: (order: Order) => void }> = ({ onSh
   type FilterStatus = 'Semua' | 'Diproses' | 'Dikirim' | 'Dalam Perjalanan' | 'Selesai';
   const [activeFilter, setActiveFilter] = useState<FilterStatus>('Semua');
 
+  const getTimestamp = useCallback((value?: string) => {
+    if (!value) {
+      return 0;
+    }
+    const time = new Date(value).getTime();
+    return Number.isNaN(time) ? 0 : time;
+  }, []);
+
+  const sortOrdersByCreatedAt = useCallback(
+    (collection: Order[]) =>
+      [...collection].sort(
+        (left, right) => getTimestamp(right.createdAt) - getTimestamp(left.createdAt),
+      ),
+    [getTimestamp],
+  );
+
   const fetchOrders = useCallback(async (withLoader: boolean) => {
     if (withLoader) setIsLoading(true);
     try {
       const response = await apiFetchWithAuth('/orders');
       const data = await parseJson<Order[]>(response);
-      setOrders(data);
+      setOrders(sortOrdersByCreatedAt(data));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengambil riwayat pesanan.');
     } finally {
       if (withLoader) setIsLoading(false);
     }
-  }, []);
+  }, [sortOrdersByCreatedAt]);
+
+  const handleRealtimeEvent = useCallback(
+    (event: OrderRealtimeEvent) => {
+      if (!event?.order || !event.order.id) {
+        return;
+      }
+
+      const normalizedOrder = { ...event.order } as Order;
+
+      setOrders(prevOrders => {
+        if (event.type === 'ORDER_DELETED') {
+          return prevOrders.filter(order => order.id !== event.order.id);
+        }
+
+        const existingIndex = prevOrders.findIndex(order => order.id === event.order.id);
+
+        if (existingIndex === -1) {
+          return sortOrdersByCreatedAt([normalizedOrder, ...prevOrders]);
+        }
+
+        const next = [...prevOrders];
+        next[existingIndex] = { ...next[existingIndex], ...event.order };
+        return sortOrdersByCreatedAt(next);
+      });
+
+      setIsLoading(false);
+      setError(null);
+    },
+    [sortOrdersByCreatedAt],
+  );
 
   useEffect(() => {
-    fetchOrders(true);
-    const interval = setInterval(() => {
-      fetchOrders(false);
-    }, 15000);
+    let active = true;
 
-    return () => clearInterval(interval);
-  }, [fetchOrders]);
+    fetchOrders(true);
+
+    const unsubscribe = subscribeToOrderUpdates(handleRealtimeEvent, {
+      onFallbackPoll: () => {
+        if (active) {
+          void fetchOrders(false);
+        }
+      },
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [fetchOrders, handleRealtimeEvent]);
 
   const filteredOrders = useMemo(() => {
     if (activeFilter === 'Semua') return orders;

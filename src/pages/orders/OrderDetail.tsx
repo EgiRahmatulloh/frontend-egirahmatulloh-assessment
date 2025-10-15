@@ -8,6 +8,10 @@ import type { Order, OrderStatus } from '../../types';
 import { requestOrderPaymentIntent } from '../../services/orderApi';
 import type { OrderPaymentSession } from '../../services/orderApi';
 import StripePaymentForm from '../../components/payments/StripePaymentForm';
+import {
+  subscribeToOrderUpdates,
+  type OrderRealtimeEvent,
+} from '../../services/orderUpdates';
 
 type TrackingTimelineStep = {
   status: OrderStatus;
@@ -296,21 +300,43 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ order, onBack }) => {
     setPaymentInitError(null);
   };
 
+  const handleRealtimeEvent = useCallback(
+    (event: OrderRealtimeEvent) => {
+      if (!order?.id || !event?.order || event.order.id !== order.id) {
+        return;
+      }
+
+      setOrderData(prev => {
+        if (prev) {
+          return { ...prev, ...event.order } as Order;
+        }
+        return { ...(event.order as Order) };
+      });
+      setError(null);
+      setIsLoading(false);
+    },
+    [order?.id],
+  );
+
   useEffect(() => {
     if (!order?.id) return;
 
     const controller = { active: true };
     fetchOrderDetail(true, controller);
 
-    const interval = setInterval(() => {
-      fetchOrderDetail(false, controller);
-    }, 10000);
+    const unsubscribe = subscribeToOrderUpdates(handleRealtimeEvent, {
+      onFallbackPoll: () => {
+        if (controller.active) {
+          void fetchOrderDetail(false, controller);
+        }
+      },
+    });
 
     return () => {
       controller.active = false;
-      clearInterval(interval);
+      unsubscribe();
     };
-  }, [order?.id, fetchOrderDetail]);
+  }, [order?.id, fetchOrderDetail, handleRealtimeEvent]);
 
   const timelineSteps = useMemo(() => buildTimelineSteps(orderData), [orderData]);
   const statusStyle = orderData?.orderStatus ? statusMap[orderData.orderStatus] ?? statusMap.PROCESSING : statusMap.PROCESSING;

@@ -1,3 +1,5 @@
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Navbar from './layouts/Navbar';
 import Header from './layouts/Header';
@@ -41,7 +43,7 @@ const App: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
-  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin' | 'profile' | 'orderDetail';
+  type View = 'list' | 'detail' | 'cart' | 'checkout' | 'payment' | 'confirmation' | 'login' | 'register' | 'orderHistory' | 'admin' | 'profile' | 'orderDetail' | 'forgotPassword' | 'resetPassword';
   const [view, setView] = useState<View>('list');
   const [orderId, setOrderId] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -49,6 +51,7 @@ const App: React.FC = () => {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
+  const [resetToken, setResetToken] = useState<string | null>(null);
 
   const fetchProducts = useCallback(async (query: string = '') => {
     try {
@@ -532,6 +535,17 @@ const App: React.FC = () => {
   
   const handleSwitchToRegister = () => setView('register');
   const handleSwitchToLogin = () => setView('login');
+  const handleSwitchToForgotPassword = () => setView('forgotPassword');
+
+  const handleForgotPasswordLinkSent = (token: string) => {
+    setResetToken(token);
+    setView('resetPassword');
+  };
+
+  const handleResetSuccess = () => {
+    setResetToken(null);
+    setView('login');
+  };
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -542,9 +556,13 @@ const App: React.FC = () => {
   const renderContent = () => {
     switch (view) {
       case 'login':
-        return <Login onLoginSuccess={handleLoginSuccess} onSwitchToRegister={handleSwitchToRegister} onBackToHome={handleBackToList} />;
+        return <Login onLoginSuccess={handleLoginSuccess} onSwitchToRegister={handleSwitchToRegister} onSwitchToForgotPassword={handleSwitchToForgotPassword} onBackToHome={handleBackToList} />;
       case 'register':
         return <Register onRegisterSuccess={handleRegisterSuccess} onSwitchToLogin={handleSwitchToLogin} onBackToHome={handleBackToList} />;
+      case 'forgotPassword':
+        return <ForgotPassword onBackToLogin={handleSwitchToLogin} onLinkSent={handleForgotPasswordLinkSent} />;
+      case 'resetPassword':
+        return resetToken ? <ResetPassword token={resetToken} onResetSuccess={handleResetSuccess} /> : <Login onLoginSuccess={handleLoginSuccess} onSwitchToRegister={handleSwitchToRegister} onSwitchToForgotPassword={handleSwitchToForgotPassword} onBackToHome={handleBackToList} />;
       case 'detail':
         return selectedProduct ? (
           <ProductDetail
@@ -631,7 +649,7 @@ const App: React.FC = () => {
     }
   };
 
-  const noScrollViews = ['login', 'register', 'confirmation'];
+  const noScrollViews = ['login', 'register', 'confirmation', 'forgotPassword', 'resetPassword'];
   const isNoScrollView = noScrollViews.includes(view);
   
   if (currentUser?.role === 'ADMIN') {
@@ -649,7 +667,7 @@ const App: React.FC = () => {
         <div className="absolute w-[350px] h-[350px] lg:w-[500px] lg:h-[500px] bg-indigo-200 rounded-full -bottom-24 -right-24 filter blur-3xl z-0 opacity-20"></div>
         
         <div className={`relative z-10 flex flex-col ${isNoScrollView ? 'h-full' : 'h-screen'}`}>
-          {!['login', 'register'].includes(view) && (
+          {!['login', 'register', 'forgotPassword', 'resetPassword'].includes(view) && (
             <Navbar 
               cartItemCount={view === 'confirmation' ? 0 : cartItemCount} 
               onShowCart={handleShowCart}
@@ -660,8 +678,8 @@ const App: React.FC = () => {
             />
           )}
           <div className={`flex-1 ${noScrollViews.includes(view) ? 'overflow-y-hidden' : 'overflow-y-auto'}`}>
-            {!['checkout', 'payment', 'confirmation', 'login', 'register', 'orderHistory'].includes(view) && <Header onSearch={handleSearch} />}
-            <div className={`flex flex-col lg:flex-row gap-5 ${!['login', 'register'].includes(view) ? 'px-4 sm:px-6 lg:px-10 pb-10' : ''} ${isNoScrollView ? 'h-full' : ''}`}>
+            {!['checkout', 'payment', 'confirmation', 'login', 'register', 'forgotPassword', 'resetPassword'].includes(view) && <Header onSearch={handleSearch} />}
+            <div className={`flex flex-col lg:flex-row gap-5 ${!['login', 'register', 'forgotPassword', 'resetPassword'].includes(view) ? 'px-4 sm:px-6 lg:px-10 pb-10' : ''} ${isNoScrollView ? 'h-full' : ''}`}>
               {renderContent()}
             </div>
           </div>

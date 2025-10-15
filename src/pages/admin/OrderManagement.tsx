@@ -44,6 +44,7 @@ const OrderManagement: React.FC = () => {
       }
       const response = await apiFetchWithAuth('/orders/all');
       const data = await parseJson<Order[]>(response);
+      console.log('Fetched orders:', data);
       setOrders(sortOrdersByCreatedAt(data));
       setError(null);
     } catch (err) {
@@ -127,57 +128,73 @@ const OrderManagement: React.FC = () => {
   };
 
   if (loading) {
-    return <div>Memuat...</div>;
+    return <div className="p-8 text-center text-gray-500">Memuat data pesanan...</div>;
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="p-8 text-center text-red-600">Error: {error}</div>;
   }
 
   return (
-    <div>
-      <h2 className="text-3xl font-bold text-brand-text mb-6">Manajemen Pesanan</h2>
-      <div className="bg-white rounded-xl shadow-md overflow-x-auto">
-        <table className="w-full text-sm text-left text-gray-500">
-          <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-            <tr>
-              <th scope="col" className="px-6 py-3">Order ID</th>
-              <th scope="col" className="px-6 py-3">Tanggal</th>
-              <th scope="col" className="px-6 py-3">Status</th>
-              <th scope="col" className="px-6 py-3">Total</th>
-              <th scope="col" className="px-6 py-3">Pelanggan</th>
-              <th scope="col" className="px-6 py-3">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map(order => (
-              <tr key={order.id} className="bg-white border-b hover:bg-gray-50">
-                <td className="px-6 py-4 font-medium text-indigo-600">{order.id}</td>
-                <td className="px-6 py-4">{new Date(order.createdAt).toLocaleDateString()}</td>
-                <td className="px-6 py-4">
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${statusStyles[order.orderStatus]}`}>
-                    {order.orderStatus}
-                  </span>
-                </td>
-                <td className="px-6 py-4">{formatCurrency(order.totalPrice)}</td>
-                <td className="px-6 py-4">{order.user?.name ?? 'N/A'}</td>
-                <td className="px-6 py-4">
-                  <select
-                    value={order.orderStatus}
-                    onChange={e => handleStatusChange(order.id, e.target.value)}
-                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
-                  >
-                    <option value="PROCESSING">Processing</option>
-                    <option value="SHIPPED">Shipped</option>
-                    <option value="IN_TRANSIT">In Transit</option>
-                    <option value="DELIVERED">Delivered</option>
-                    <option value="CANCELLED">Cancelled</option>
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-full">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-gray-900">Manajemen Pesanan</h1>
+        <p className="mt-1 text-sm text-gray-600">Lacak dan kelola semua pesanan pelanggan.</p>
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          {orders.length === 0 ? (
+            <div className="p-8 text-center text-gray-500">Belum ada pesanan yang tersedia.</div>
+          ) : (
+            <table className="w-full text-sm text-left text-gray-600">
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th scope="col" className="px-6 py-4 font-semibold">Pelanggan</th>
+                  <th scope="col" className="px-6 py-4 font-semibold hidden md:table-cell">Tanggal</th>
+                  <th scope="col" className="px-6 py-4 font-semibold">Status</th>
+                  <th scope="col" className="px-6 py-4 font-semibold hidden sm:table-cell">Total</th>
+                  <th scope="col" className="px-6 py-4 font-semibold text-center">Ubah Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {orders.map(order => (
+                  <tr key={order.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">
+                      <div className="flex items-center gap-3">
+                        <img src={order.user?.avatar || `https://ui-avatars.com/api/?name=${order.user?.name?.charAt(0)}&color=7F9CF5&background=EBF4FF`} alt={order.user?.name || 'Avatar'} className="w-10 h-10 rounded-full object-cover" />
+                        <div>
+                          <div>{order.user?.name ?? 'N/A'}</div>
+                          <div className="text-xs text-gray-500">{order.id}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-gray-700 hidden md:table-cell">{new Date(order.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusStyles[order.orderStatus]}`}>
+                        {order.orderStatus}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 font-medium text-gray-800 hidden sm:table-cell">{formatCurrency(order.totalPrice)}</td>
+                    <td className="px-6 py-4 text-center">
+                      <select
+                        value={order.orderStatus}
+                        onChange={e => handleStatusChange(order.id, e.target.value)}
+                        className="bg-white border border-gray-300 text-gray-800 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2 transition-colors hover:bg-gray-50"
+                      >
+                        <option value="PROCESSING">Processing</option>
+                        <option value="SHIPPED">Shipped</option>
+                        <option value="IN_TRANSIT">In Transit</option>
+                        <option value="DELIVERED">Delivered</option>
+                        <option value="CANCELLED">Cancelled</option>
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
     </div>
   );

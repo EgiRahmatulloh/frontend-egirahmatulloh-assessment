@@ -177,85 +177,88 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
   };
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg shadow-sm hover:bg-indigo-700 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          Tambah Produk
-        </button>
-        <button
-          onClick={onRefresh}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-indigo-200 text-indigo-600 rounded-lg shadow-sm hover:bg-indigo-50 disabled:opacity-60"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Muat Ulang
-        </button>
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Manajemen Produk</h1>
+          <p className="mt-1 text-sm text-gray-600">Kelola semua produk Anda di satu tempat.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onRefresh}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-50 disabled:opacity-60 transition-colors"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <span>Muat Ulang</span>
+          </button>
+          <button
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg shadow-sm hover:bg-indigo-700 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah Produk</span>
+          </button>
+        </div>
       </div>
 
-      {error && <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg p-3">{error}</div>}
+      {error && <div className="mb-4 text-sm text-red-600 bg-red-100 border border-red-200 rounded-lg p-4">{error}</div>}
 
-      <div className="bg-white rounded-xl shadow-md overflow-x-auto">
-        {loading ? (
-          <div className="p-6 text-center text-brand-subtext">Memuat data produk...</div>
-        ) : products.length === 0 ? (
-          <div className="p-6 text-center text-brand-subtext">Belum ada produk yang tersedia.</div>
-        ) : (
-          <table className="w-full text-sm text-left text-gray-500">
-            <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-              <tr>
-                <th scope="col" className="px-6 py-3">
-                  Nama Produk
-                </th>
-                <th scope="col" className="px-6 py-3">
-                  Kategori
-                </th>
-                <th scope="col" className="px-6 py-3">
-                  Merek
-                </th>
-                <th scope="col" className="px-6 py-3">
-                  Harga
-                </th>
-                <th scope="col" className="px-6 py-3">
-                  Stok
-                </th>
-                <th scope="col" className="px-6 py-3">
-                  Aksi
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map(product => (
-                <tr key={product.id} className="bg-white border-b hover:bg-gray-50">
-                  <td className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">{product.name}</td>
-                  <td className="px-6 py-4">{product.category}</td>
-                  <td className="px-6 py-4">{product.brand}</td>
-                  <td className="px-6 py-4">{formatCurrency(product.price)}</td>
-                  <td className="px-6 py-4">{product.stock}</td>
-                  <td className="px-6 py-4 space-x-3">
-                    <button
-                      onClick={() => openEditModal(product)}
-                      className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(product.id)}
-                      className="inline-flex items-center gap-2 text-red-600 hover:text-red-700"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      Hapus
-                    </button>
-                  </td>
+      <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          {loading ? (
+            <div className="p-8 text-center text-gray-500">Memuat data produk...</div>
+          ) : products.length === 0 ? (
+            <div className="p-8 text-center text-gray-500">Belum ada produk yang tersedia.</div>
+          ) : (
+            <table className="w-full text-sm text-left text-gray-600">
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th scope="col" className="px-6 py-4 font-semibold">Nama Produk</th>
+                  <th scope="col" className="px-6 py-4 font-semibold">Kategori</th>
+                  <th scope="col" className="px-6 py-4 font-semibold hidden md:table-cell">Merek</th>
+                  <th scope="col" className="px-6 py-4 font-semibold">Harga</th>
+                  <th scope="col" className="px-6 py-4 font-semibold hidden sm:table-cell">Stok</th>
+                  <th scope="col" className="px-6 py-4 font-semibold text-center">Aksi</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {products.map(product => (
+                  <tr key={product.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">
+                      <div className="flex items-center gap-3">
+                        <img src={product.image || 'https://via.placeholder.com/40'} alt={product.name} className="w-10 h-10 rounded-md object-cover" />
+                        <span>{product.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-gray-700">{product.category}</td>
+                    <td className="px-6 py-4 text-gray-700 hidden md:table-cell">{product.brand}</td>
+                    <td className="px-6 py-4 text-gray-700">{formatCurrency(product.price)}</td>
+                    <td className="px-6 py-4 text-gray-700 hidden sm:table-cell">{product.stock}</td>
+                    <td className="px-6 py-4 text-center">
+                      <div className="flex items-center justify-center gap-4">
+                        <button
+                          onClick={() => openEditModal(product)}
+                          className="text-indigo-600 hover:text-indigo-800 transition-colors"
+                          aria-label={`Edit ${product.name}`}
+                        >
+                          <Edit2 className="w-5 h-5" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(product.id)}
+                          className="text-red-600 hover:text-red-800 transition-colors"
+                          aria-label={`Hapus ${product.name}`}
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
 
       <ProductFormModal

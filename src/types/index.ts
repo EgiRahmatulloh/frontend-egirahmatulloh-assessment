@@ -47,14 +47,6 @@ export interface OrderTrackingUpdate {
   createdAt: string;
 }
 
-export interface OrderItem {
-  id: string;
-  title: string;
-  price: number;
-  quantity: number;
-  image: string;
-}
-
 export interface ShippingInfo {
   fullName: string;
   phone: string;
@@ -70,6 +62,26 @@ export interface OrderPayment {
   paymentType: string;
 }
 
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  sku: string;
+  price: number;
+  stock: number;
+  attributes: string;
+  image?: string;
+  product: Product;
+}
+
+export interface OrderItem {
+  id: string;
+  title: string;
+  price: number;
+  quantity: number;
+  image: string;
+  variant?: ProductVariant;
+}
+
 export interface Order {
   id: string;
   buyerId?: string;
@@ -83,9 +95,7 @@ export interface Order {
   shippingInfo?: ShippingInfo;
   payment?: OrderPayment;
   trackingUpdates?: OrderTrackingUpdate[];
-  user?: {
-    name: string;
-  };
+  user?: User;
 }
 
 export interface User {

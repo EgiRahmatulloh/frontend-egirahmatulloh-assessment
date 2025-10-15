@@ -135,6 +135,31 @@ const OrderManagement: React.FC = () => {
     return buttons;
   };
 
+  const handleStatusChange = async (orderId: string, newStatus: string) => {
+    try {
+      const response = await apiFetchWithAuth(`/orders/${orderId}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Gagal memperbarui status pesanan');
+      }
+
+      const updatedOrder = await parseJson<Order>(response);
+
+      setOrders(prevOrders =>
+        prevOrders.map(order => (order.id === orderId ? updatedOrder : order))
+      );
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memperbarui status pesanan');
+    }
+  };
+
   if (loading) {
     return <div className="p-8 text-center text-gray-500">Memuat data pesanan...</div>;
   }

@@ -1,15 +1,16 @@
 import React from 'react';
+import type { AdminView } from './types';
 
 export interface SidebarItemConfig {
   icon: React.ReactNode;
   label: string;
-  viewKey: string;
+  viewKey?: AdminView;
 }
 
 interface AdminSidebarProps {
   items: SidebarItemConfig[];
-  activeView: string;
-  onChangeView: (view: string) => void;
+  activeView: AdminView;
+  onChangeView: (view: AdminView) => void;
   onLogout: () => void;
   logoutItem: SidebarItemConfig;
   isOpen: boolean;
@@ -46,7 +47,9 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, activeView, onChange
               label={item.label}
               active={activeView === item.viewKey}
               onClick={() => {
-                onChangeView(item.viewKey);
+                if (item.viewKey) {
+                  onChangeView(item.viewKey);
+                }
                 onClose();
               }}
             />

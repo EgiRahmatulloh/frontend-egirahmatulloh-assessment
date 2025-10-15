@@ -1,6 +1,7 @@
+import { generateColorFromString } from '../../utils/color';
 import React, { useState, useEffect } from 'react';
 import type { User, Address } from '../../types';
-import { User as UserIcon, Mail, Lock, Save, ArrowLeft, Plus, Trash2, Edit } from 'lucide-react';
+import { User as UserIcon, Mail, Lock, Save, ArrowLeft, Plus, Trash2, Edit, Camera } from 'lucide-react';
 
 // Address Form Sub-component
 interface AddressFormProps {
@@ -78,20 +79,31 @@ const Profile: React.FC<ProfileProps> = ({
   const [name, setName] = useState(currentUser.name);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(currentUser.avatar || null);
 
   const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
 
   useEffect(() => {
     setName(currentUser.name);
+    setAvatarPreview(currentUser.avatar || null);
   }, [currentUser]);
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setAvatarFile(file);
+      setAvatarPreview(URL.createObjectURL(file));
+    }
+  };
 
   const handleProfileUpdateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const updateData: { name?: string; password?: string } = {};
+    const formData = new FormData();
 
     if (name !== currentUser.name) {
-      updateData.name = name;
+      formData.append('name', name);
     }
 
     if (password) {
@@ -99,12 +111,17 @@ const Profile: React.FC<ProfileProps> = ({
         alert('Password baru tidak cocok!');
         return;
       }
-      updateData.password = password;
+      formData.append('password', password);
     }
 
-    if (Object.keys(updateData).length === 0) {
-      alert('Tidak ada perubahan untuk disimpan.');
-      return;
+    if (avatarFile) {
+      formData.append('avatar', avatarFile);
+    }
+
+    // Check if there is anything to update
+    if ([...formData.entries()].length === 0) {
+        alert('Tidak ada perubahan untuk disimpan.');
+        return;
     }
 
     const token = localStorage.getItem('token');
@@ -114,10 +131,9 @@ const Profile: React.FC<ProfileProps> = ({
       const response = await fetch('http://localhost:3000/api/users/me', {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify(updateData),
+        body: formData,
       });
 
       if (response.ok) {
@@ -126,6 +142,7 @@ const Profile: React.FC<ProfileProps> = ({
         alert('Profil berhasil diperbarui!');
         setPassword('');
         setConfirmPassword('');
+        setAvatarFile(null);
       } else {
         const errorData = await response.json();
         alert(`Gagal memperbarui profil: ${errorData.message}`);
@@ -146,6 +163,11 @@ const Profile: React.FC<ProfileProps> = ({
     setEditingAddress(null);
   };
 
+  const placeholderAvatarUrl = () => {
+    const bgColor = generateColorFromString(currentUser.id);
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${bgColor}&color=fff&size=128`;
+  };
+
   return (
     <section className="flex-1 bg-white rounded-2xl p-8 shadow-lg animate-fade-in w-full">
       <header className="mb-8 flex items-center gap-4">
@@ -163,6 +185,19 @@ const Profile: React.FC<ProfileProps> = ({
         <div className="border-r-0 lg:border-r lg:pr-8">
           <h2 className="text-2xl font-semibold text-brand-text mb-6">Informasi Profil</h2>
           <form onSubmit={handleProfileUpdateSubmit} className="space-y-6">
+            <div className="flex flex-col items-center space-y-4">
+                <div className="relative">
+                    <img 
+                        src={avatarPreview || placeholderAvatarUrl()} 
+                        alt="Avatar" 
+                        className="w-32 h-32 rounded-full object-cover border-4 border-gray-200" 
+                    />
+                    <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 bg-indigo-600 text-white p-2 rounded-full cursor-pointer hover:bg-indigo-700 transition-transform duration-300 ease-in-out transform hover:scale-110">
+                        <Camera className="w-5 h-5" />
+                        <input id="avatar-upload" type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+                    </label>
+                </div>
+            </div>
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-brand-subtext mb-1">Email (tidak dapat diubah)</label>
               <div className="relative">

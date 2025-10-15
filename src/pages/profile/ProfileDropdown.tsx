@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, ShoppingBag } from 'lucide-react';
 import type { User as UserType } from '../../types';
+import { generateColorFromString } from '../../utils/color';
 
 interface ProfileDropdownProps {
   onLogout: () => void;
@@ -26,13 +27,22 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrder
     };
   }, []);
 
+  const placeholderAvatarUrl = () => {
+    const bgColor = generateColorFromString(currentUser.id);
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=${bgColor}&color=fff`;
+  };
+
   return (
     <div className="relative" ref={dropdownRef}>
       <div 
         onClick={() => setIsOpen(!isOpen)} 
-        className="relative w-10 h-10 rounded-full bg-gray-100 flex justify-center items-center cursor-pointer transition-colors hover:bg-indigo-100"
+        className="relative w-10 h-10 rounded-full bg-gray-100 flex justify-center items-center cursor-pointer transition-colors hover:bg-indigo-100 overflow-hidden"
       >
-        <User className="w-5 h-5 text-brand-subtext" />
+        <img 
+          src={currentUser.avatar || placeholderAvatarUrl()}
+          alt={currentUser.name}
+          className="w-full h-full object-cover"
+        />
       </div>
 
       {isOpen && (

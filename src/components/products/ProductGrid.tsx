@@ -11,36 +11,37 @@ interface ProductGridProps {
 
 const ProductGrid: React.FC<ProductGridProps> = ({ products, onOpenFilters, onProductSelect }) => {
   return (
-    <section className="flex-1 bg-white rounded-2xl p-5 shadow-lg min-w-0">
-      <header className="flex justify-between items-center mb-5 flex-wrap gap-y-2">
-        <div className="text-base text-brand-subtext">
+    <section className="min-w-0 flex-1 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-4">
+        <div className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
           Menampilkan {products.length} produk
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <button
             onClick={onOpenFilters}
-            className="lg:hidden flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer hover:bg-gray-100"
+            className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 lg:hidden"
             aria-label="Buka filter"
           >
-            <Filter className="w-5 h-5" />
+            <Filter className="h-4 w-4" />
             <span>Filter</span>
           </button>
-          <div className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer">
-            <span>Urutkan:</span>
-            <span className="font-medium">Relevansi</span>
-            <ArrowDown className="w-5 h-5" />
+          <div className="hidden items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600 sm:flex">
+            <span>Urutkan</span>
+            <span className="font-semibold text-slate-700">Relevansi</span>
+            <ArrowDown className="h-4 w-4" />
           </div>
         </div>
       </header>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
+
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
         {products.map(product => (
           <ProductCard key={product.id} product={product} onSelect={onProductSelect} />
         ))}
         {products.length === 0 && (
-            <div className="col-span-full text-center text-gray-500 py-10">
-                <p>Tidak ada produk yang cocok dengan filter Anda.</p>
-                <p className="text-sm">Coba hapus beberapa filter.</p>
-            </div>
+          <div className="col-span-full flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gray-200 bg-gray-50 py-16 text-center text-slate-500">
+            <p className="text-sm font-semibold text-slate-600">Produk tidak ditemukan</p>
+            <p className="text-xs text-slate-400">Coba ubah kata kunci atau hapus beberapa filter yang aktif.</p>
+          </div>
         )}
       </div>
     </section>

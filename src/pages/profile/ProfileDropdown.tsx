@@ -36,7 +36,7 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrder
     <div className="relative" ref={dropdownRef}>
       <div 
         onClick={() => setIsOpen(!isOpen)} 
-        className="relative w-10 h-10 rounded-full bg-gray-100 flex justify-center items-center cursor-pointer transition-colors hover:bg-indigo-100 overflow-hidden"
+        className="relative flex h-11 w-11 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-white transition-all hover:border-indigo-400 hover:shadow-md"
       >
         <img 
           src={currentUser.avatar || placeholderAvatarUrl()}
@@ -46,10 +46,10 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrder
       </div>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-20 animate-fade-in-down">
-          <div className="px-4 py-3 border-b border-gray-200">
-            <p className="text-sm font-semibold text-brand-text truncate">{currentUser.name}</p>
-            <p className="text-xs text-brand-subtext truncate">{currentUser.email}</p>
+        <div className="absolute right-0 mt-2 w-56 rounded-lg bg-white shadow-xl z-20 animate-fade-in-down">
+          <div className="border-b border-gray-200 px-4 py-3">
+            <p className="truncate text-sm font-semibold text-slate-700">{currentUser.name}</p>
+            <p className="truncate text-xs text-slate-500">{currentUser.email}</p>
           </div>
           <div className="py-1">
             <button
@@ -57,7 +57,7 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrder
                 onShowProfile();
                 setIsOpen(false);
               }}
-              className="w-full text-left flex items-center px-4 py-2 text-sm text-brand-text hover:bg-gray-100"
+              className="flex w-full items-center px-4 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-indigo-50"
             >
               <User className="w-4 h-4 mr-3" />
               Profil
@@ -65,10 +65,10 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrder
             {currentUser.role === 'USER' && (
               <button
                 onClick={() => {
-                  onShowOrders();
-                  setIsOpen(false);
-                }}
-                className="w-full text-left flex items-center px-4 py-2 text-sm text-brand-text hover:bg-gray-100"
+                onShowOrders();
+                setIsOpen(false);
+              }}
+                className="flex w-full items-center px-4 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-indigo-50"
               >
                 <ShoppingBag className="w-4 h-4 mr-3" />
                 Pesanan Saya
@@ -80,7 +80,7 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ onLogout, onShowOrder
                 onLogout();
                 setIsOpen(false);
               }}
-              className="w-full text-left flex items-center px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+              className="flex w-full items-center px-4 py-2 text-left text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
             >
               <LogOut className="w-4 h-4 mr-3" />
               Logout

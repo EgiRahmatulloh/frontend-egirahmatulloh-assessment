@@ -1,73 +1,71 @@
-# React + TypeScript + Vite
+# Frontend Service
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Ini adalah layanan frontend untuk aplikasi e-commerce. Dibangun dengan React, TypeScript, and Vite.
 
-Currently, two official plugins are available:
+## Fitur
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+*   Autentikasi user (login, register, forgot password)
+*   Browsing dan searching produk
+*   Shopping cart dan proses checkout
+*   Riwayat order dan tracking
+*   Manajemen profil user
+*   Dashboard admin untuk manajemen produk dan order
 
-## React Compiler
+## Prasyarat
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+*   Node.js (v18 atau lebih tinggi)
+*   npm
 
-## Expanding the ESLint configuration
+## Memulai
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 1. Clone repository
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+git clone https://github.com/username/repo.git
+cd frontend-egirahmatulloh-assessment
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 2. Install dependencies
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm install
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 3. Jalankan aplikasi
+
+Untuk development:
+
+```bash
+npm run dev
+```
+
+Aplikasi akan tersedia di `http://localhost:5173`.
+
+Untuk production:
+
+```bash
+npm run build
+```
+
+Ini akan membuat direktori `dist` dengan file yang siap untuk production.
+
+## Struktur Proyek
+
+```
+.
+├── src/
+│   ├── assets/         # Aset statis seperti gambar dan SVG
+│   ├── components/     # Komponen React yang dapat digunakan kembali
+│   ├── context/        # Penyedia React context
+│   ├── hooks/          # Custom React hooks
+│   ├── layouts/        # Komponen layout (Header, Navbar, dll.)
+│   ├── pages/          # Halaman aplikasi
+│   ├── realtime/       # Logika klien Socket.IO
+│   ├── services/       # Klien API dan layanan lainnya
+│   ├── store/          # Manajemen state (misalnya, Redux, Zustand)
+│   ├── types/          # Definisi tipe TypeScript
+│   └── utils/          # Fungsi utilitas
+├── index.html          # File HTML utama
+├── package.json
+└── vite.config.ts      # Konfigurasi Vite
 ```

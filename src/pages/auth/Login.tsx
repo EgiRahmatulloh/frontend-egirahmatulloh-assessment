@@ -1,6 +1,7 @@
 import React from 'react';
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import type { User } from '../../types';
+import { apiFetch } from '../../services/apiClient';
 
 interface LoginProps {
   onLoginSuccess: (user: User) => void;
@@ -17,7 +18,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onSwitchToRegister, onSwi
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:3000/api/auth/login', {
+      const response = await apiFetch('/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

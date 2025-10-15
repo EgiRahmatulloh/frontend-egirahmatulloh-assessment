@@ -11,6 +11,7 @@ import {
   subscribeToInventoryUpdates,
   type InventoryUpdatePayload,
 } from '../../services/inventoryUpdates';
+import { apiFetchWithAuth } from '../../services/apiClient';
 
 type AdminView = 'dashboard' | 'products' | 'orders';
 
@@ -81,36 +82,10 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
     }
   };
 
-  const authenticatedFetch = useCallback(
-    async (input: RequestInfo | URL, init: RequestInit = {}) => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        onLogout();
-        throw new Error('Sesi berakhir. Silakan login kembali.');
-      }
-
-      const response = await fetch(input, {
-        ...init,
-        headers: {
-          ...(init.headers || {}),
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.status === 401 || response.status === 403) {
-        onLogout();
-        throw new Error('Sesi berakhir. Silakan login kembali.');
-      }
-
-      return response;
-    },
-    [onLogout],
-  );
-
   const fetchProducts = useCallback(async () => {
     setLoadingProducts(true);
     try {
-      const response = await authenticatedFetch('http://localhost:3000/api/products/admin');
+      const response = await apiFetchWithAuth('/products/admin');
       if (!response.ok) {
         throw new Error(await extractErrorMessage(response));
       }
@@ -123,7 +98,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
     } finally {
       setLoadingProducts(false);
     }
-  }, [authenticatedFetch]);
+  }, [onLogout]);
 
   useEffect(() => {
     fetchProducts();
@@ -168,7 +143,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
         headers['Content-Type'] = 'application/json';
       }
 
-      const response = await authenticatedFetch('http://localhost:3000/api/products', {
+      const response = await apiFetchWithAuth('/products', {
         method: 'POST',
         headers: headers,
         body: payload instanceof FormData ? payload : JSON.stringify({
@@ -189,7 +164,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
       const created: AdminProduct = await response.json();
       setProducts(prev => [created, ...prev]);
     },
-    [authenticatedFetch],
+    [],
   );
 
   const handleUpdateProduct = useCallback(
@@ -199,7 +174,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
         headers['Content-Type'] = 'application/json';
       }
 
-      const response = await authenticatedFetch(`http://localhost:3000/api/products/${id}`, {
+      const response = await apiFetchWithAuth(`/products/${id}`, {
         method: 'PUT',
         headers: headers,
         body: payload instanceof FormData ? payload : JSON.stringify({
@@ -220,12 +195,12 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
       const updated: AdminProduct = await response.json();
       setProducts(prev => prev.map(product => (product.id === id ? updated : product)));
     },
-    [authenticatedFetch],
+    [],
   );
 
   const handleDeleteProduct = useCallback(
     async (id: string) => {
-      const response = await authenticatedFetch(`http://localhost:3000/api/products/${id}`, {
+      const response = await apiFetchWithAuth(`/products/${id}`, {
         method: 'DELETE',
       });
 
@@ -235,7 +210,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
 
       setProducts(prev => prev.filter(product => product.id !== id));
     },
-    [authenticatedFetch],
+    [],
   );
 
   const handleEditFromDashboard = useCallback((product: AdminProduct) => {

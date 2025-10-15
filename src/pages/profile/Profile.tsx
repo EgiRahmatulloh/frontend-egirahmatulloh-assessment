@@ -2,6 +2,7 @@ import { generateColorFromString } from '../../utils/color';
 import React, { useState, useEffect } from 'react';
 import type { User, Address } from '../../types';
 import { User as UserIcon, Mail, Lock, Save, ArrowLeft, Plus, Trash2, Edit, Camera } from 'lucide-react';
+import { apiFetchWithAuth } from '../../services/apiClient';
 
 // Address Form Sub-component
 interface AddressFormProps {
@@ -124,15 +125,9 @@ const Profile: React.FC<ProfileProps> = ({
         return;
     }
 
-    const token = localStorage.getItem('token');
-    if (!token) return;
-
     try {
-      const response = await fetch('http://localhost:3000/api/users/me', {
+      const response = await apiFetchWithAuth('/users/me', {
         method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
         body: formData,
       });
 

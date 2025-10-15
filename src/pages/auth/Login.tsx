@@ -5,10 +5,11 @@ import type { User } from '../../types';
 interface LoginProps {
   onLoginSuccess: (user: User) => void;
   onSwitchToRegister: () => void;
+  onSwitchToForgotPassword: () => void; // Add this line
   onBackToHome: () => void;
 }
 
-const Login: React.FC<LoginProps> = ({ onLoginSuccess, onSwitchToRegister, onBackToHome }) => {
+const Login: React.FC<LoginProps> = ({ onLoginSuccess, onSwitchToRegister, onSwitchToForgotPassword, onBackToHome }) => {
   const [showPassword, setShowPassword] = React.useState(false);
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -106,7 +107,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onSwitchToRegister, onBac
               <input id="remember-me" name="remember-me" type="checkbox" className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded accent-indigo-600" />
               <label htmlFor="remember-me" className="ml-2 block text-brand-subtext">Ingat saya</label>
             </div>
-            <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">Lupa password?</a>
+            <button type="button" onClick={onSwitchToForgotPassword} className="font-medium text-indigo-600 hover:text-indigo-500">Lupa password?</button>
           </div>
 
           <div>

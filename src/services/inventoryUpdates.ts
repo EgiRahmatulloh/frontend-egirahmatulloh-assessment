@@ -1,5 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
-import { apiFetch, parseJson } from './apiClient';
+import { apiFetch, parseJson, API_BASE_URL } from './apiClient';
 
 export interface InventoryUpdatePayload {
   productId: string;
@@ -11,7 +11,7 @@ export interface InventoryUpdatePayload {
 
 type InventoryListener = (update: InventoryUpdatePayload) => void;
 
-const SOCKET_ENDPOINT = 'http://localhost:3000/inventory';
+const SOCKET_ENDPOINT = API_BASE_URL.replace('/api', '') + '/inventory';
 const FALLBACK_INTERVAL_MS = 15000;
 
 const listeners = new Set<InventoryListener>();
@@ -157,9 +157,13 @@ const ensureSocket = () => {
 
 const cleanup = () => {
   if (!listeners.size) {
-    teardownSocket();
-    stopFallbackPolling();
-    cache.clear();
+    setTimeout(() => {
+      if (!listeners.size) {
+        teardownSocket();
+        stopFallbackPolling();
+        cache.clear();
+      }
+    }, 5000); // 5-second delay before full cleanup
   }
 };
 

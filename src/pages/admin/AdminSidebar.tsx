@@ -1,15 +1,16 @@
 import React from 'react';
+import type { AdminView } from './types';
 
 export interface SidebarItemConfig {
   icon: React.ReactNode;
   label: string;
-  viewKey: string;
+  viewKey?: AdminView;
 }
 
 interface AdminSidebarProps {
   items: SidebarItemConfig[];
-  activeView: string;
-  onChangeView: (view: string) => void;
+  activeView: AdminView;
+  onChangeView: (view: AdminView) => void;
   onLogout: () => void;
   logoutItem: SidebarItemConfig;
   isOpen: boolean;
@@ -28,15 +29,15 @@ const SidebarButton: React.FC<{
       active ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-indigo-100'
     }`}
   >
-    {icon}
-    <span className="ml-3 font-medium">{label}</span>
+    <span className="flex-shrink-0">{icon}</span>
+    <span className="ml-3 font-medium truncate">{label}</span>
   </button>
 );
 
 const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, activeView, onChangeView, onLogout, logoutItem, isOpen, onClose }) => (
   <>
     <aside
-      className={`fixed inset-y-0 left-0 z-30 w-64 bg-white p-4 flex flex-col shadow-lg transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0`}>
+      className={`fixed inset-y-0 left-0 z-30 w-64 bg-white p-4 flex flex-col shadow-lg transform transition-transform duration-300 ease-in-out flex-shrink-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0`}>
       <div className="flex flex-col justify-between h-full">
         <nav className="space-y-2">
           {items.map(item => (
@@ -46,7 +47,9 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, activeView, onChange
               label={item.label}
               active={activeView === item.viewKey}
               onClick={() => {
-                onChangeView(item.viewKey);
+                if (item.viewKey) {
+                  onChangeView(item.viewKey);
+                }
                 onClose();
               }}
             />

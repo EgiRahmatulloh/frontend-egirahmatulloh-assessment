@@ -58,6 +58,8 @@ export type ProductOperationHandlers = {
   onRefresh: () => Promise<void>;
 };
 
+export type AdminView = 'dashboard' | 'products' | 'orders';
+
 export type ProductManagementProps = {
   products: AdminProduct[];
   loading: boolean;

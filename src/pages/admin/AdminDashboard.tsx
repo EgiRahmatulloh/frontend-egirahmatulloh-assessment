@@ -1,19 +1,19 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { LayoutDashboard, Box, ClipboardList, LogOut, Package, DollarSign, Users, CreditCard } from 'lucide-react';
-import type { AdminProduct } from '../../types';
-import AdminSidebar from './AdminSidebar';
-import ProductManagement from './ProductManagement';
-import DashboardOverview from './DashboardOverview';
-import OrderManagement from './OrderManagement';
-import { buildOverviewData, buildRecentSales, formatCurrency } from './utils';
-import type { ProductPayload, StatsCard } from './types';
+import type { AdminProduct, Order } from '../../types';
+import type { OverviewDatum, RecentSale, ProductPayload, StatsCard, AdminView } from './types';
+import { formatCurrency } from '../../utils/currency';
+import { buildOverviewData, buildRecentSales } from './utils';
 import {
   subscribeToInventoryUpdates,
   type InventoryUpdatePayload,
 } from '../../services/inventoryUpdates';
 import { apiFetchWithAuth } from '../../services/apiClient';
 
-type AdminView = 'dashboard' | 'products' | 'orders';
+import ProductManagement from './ProductManagement';
+import OrderManagement from './OrderManagement';
+import DashboardOverview from './DashboardOverview';
+import AdminSidebar, { SidebarItemConfig } from './AdminSidebar';
 
 const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const [view, setView] = useState<AdminView>('dashboard');
@@ -23,8 +23,8 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const [stats, setStats] = useState({ totalPaidOrders: 0, totalCustomers: 0, totalSales: 0 });
   const [pendingEditProduct, setPendingEditProduct] = useState<AdminProduct | null>(null);
 
-  const [overviewData, setOverviewData] = useState([]);
-  const [recentSales, setRecentSales] = useState([]);
+  const [overviewData, setOverviewData] = useState<OverviewDatum[]>([]);
+  const [recentSales, setRecentSales] = useState<RecentSale[]>([]);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -264,7 +264,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
 
   const clearPendingEdit = useCallback(() => setPendingEditProduct(null), []);
 
-  const sidebarItems = useMemo(
+  const sidebarItems: SidebarItemConfig[] = useMemo(
     () => [
       { icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard', viewKey: 'dashboard' },
       { icon: <Box className="w-5 h-5" />, label: 'Produk', viewKey: 'products' },
@@ -274,7 +274,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   );
 
   const logoutItem = useMemo(
-    () => ({ icon: <LogOut className="w-5 h-5" />, label: 'Logout', viewKey: 'logout' }),
+    () => ({ icon: <LogOut className="w-5 h-5" />, label: 'Logout' }),
     [],
   );
 
@@ -320,7 +320,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
         items={sidebarItems}
         logoutItem={logoutItem}
         activeView={view}
-        onChangeView={nextView => setView(nextView as AdminView)}
+        onChangeView={(nextView: AdminView) => setView(nextView)}
         onLogout={onLogout}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}

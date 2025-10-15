@@ -691,7 +691,7 @@ const App: React.FC = () => {
       <main className={`flex-1 ${isNoScrollView ? 'overflow-hidden' : ''}`}>
         <div className={`${isNoScrollView ? 'h-full flex flex-col' : ''}`}>
           <div className={`${containerBase} ${isNoScrollView ? 'flex-1 flex flex-col' : ''}`}>
-            {!hideHeader && <Header onSearch={handleSearch} />}
+            {view === 'list' && <Header onSearch={handleSearch} />}
             <div className={contentWrapperClass}>
               {renderContent()}
             </div>
